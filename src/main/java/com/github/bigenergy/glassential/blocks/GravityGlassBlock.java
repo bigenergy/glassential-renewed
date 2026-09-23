@@ -49,7 +49,7 @@ public class GravityGlassBlock extends TransparentBlock {
         var motion = entity.getDeltaMovement();
         if (motion.y < MAX_DOWNWARD_SPEED) {
             entity.setDeltaMovement(motion.x, MAX_DOWNWARD_SPEED, motion.z);
-            entity.hurtMarked = true;
+            entity.syncVelocity = true;
         }
 
         if (entity.fallDistance > 0f) {

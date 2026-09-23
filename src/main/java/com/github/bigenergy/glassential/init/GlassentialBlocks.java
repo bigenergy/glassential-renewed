@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -162,7 +163,9 @@ public class GlassentialBlocks {
 
     private static boolean never(BlockState s, BlockGetter g, BlockPos p) { return false; }
     private static Boolean never(BlockState s, BlockGetter g, BlockPos p, EntityType<?> e) { return false; }
+    private static boolean never(BlockState s, BlockGetter g, BlockPos p, AABB nearPlane) { return false; }
     private static boolean isntSolid(BlockState s, BlockGetter g, BlockPos p) { return false; }
+    private static boolean isntSolid(BlockState s, BlockGetter g, BlockPos p, AABB nearPlane) { return false; }
 
     // Glasses
     public static final DeferredBlock<Block> GLASS_DARK_ETHEREAL = registerGlass("glass_dark_ethereal",
@@ -207,13 +210,13 @@ public class GlassentialBlocks {
             GravityGlassBlock::new, GlassentialBlocks::glassProp, false);
     public static final DeferredBlock<Block> ONE_WAY_GLASS = registerGlass("one_way_glass",
             props -> new OneWayGlassBlock(props.strength(0.3F).noOcclusion()
-                    .isViewBlocking((s,w,p)->false)
+                    .isViewBlocking((s,w,p,box)->false)
                     .isSuffocating((s,w,p)->false)
                     .isRedstoneConductor((s,w,p)->false)),
             GlassentialBlocks::glassProp, false);
     public static final DeferredBlock<Block> TINTED_ONE_WAY_GLASS = registerTintedGlass("tinted_one_way_glass",
             props -> new TintedOneWayGlassBlock(props.strength(0.3F).noOcclusion()
-                    .isViewBlocking((s,w,p)->false)
+                    .isViewBlocking((s,w,p,box)->false)
                     .isSuffocating((s,w,p)->false)
                     .isRedstoneConductor((s,w,p)->false)),
             GlassentialBlocks::glassProp, false);

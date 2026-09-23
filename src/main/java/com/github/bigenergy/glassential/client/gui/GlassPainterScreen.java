@@ -1,6 +1,7 @@
 package com.github.bigenergy.glassential.client.gui;
 
 import com.github.bigenergy.glassential.network.GlassPainterPacket;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -200,7 +201,9 @@ public class GlassPainterScreen extends Screen {
 
     // Handle mouse input using Screen's built-in tracking
     private void handleMouseInput(double mouseX, double mouseY, int button, boolean isClick) {
-        if (button != 0) return;
+        // Mouse button numbers changed with the SDL switch in 26.3 (left went from 0 to 1),
+        // so compare against the constant rather than a raw number.
+        if (button != InputConstants.MOUSE_BUTTON_LEFT) return;
 
         int pickerX = leftPos + 10;
         int pickerY = topPos + 25;

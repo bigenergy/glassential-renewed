@@ -2,7 +2,6 @@ package com.github.bigenergy.glassential.blocks;
 
 import com.github.bigenergy.glassential.blocks.entity.ColorableGlassBlockEntity;
 import com.github.bigenergy.glassential.init.GlassentialBlockEntities;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -27,7 +26,6 @@ import org.jetbrains.annotations.Nullable;
 
 public class ColorableGlassBlock extends BaseEntityBlock {
 
-    public static final MapCodec<ColorableGlassBlock> CODEC = simpleCodec(ColorableGlassBlock::new);
     public static final BooleanProperty LIT = BooleanProperty.create("lit");
 
     public ColorableGlassBlock(Properties properties) {
@@ -38,11 +36,6 @@ public class ColorableGlassBlock extends BaseEntityBlock {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> pBuilder) {
         pBuilder.add(LIT);
-    }
-
-    @Override
-    protected @NotNull MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
     }
 
     @Override

@@ -4,7 +4,6 @@ import com.github.bigenergy.glassential.blocks.entity.BigGlassBlockEntity;
 import com.github.bigenergy.glassential.blocks.entity.ClearFluidGlassBlockEntity;
 import com.github.bigenergy.glassential.datagen.GlassentialTags;
 import com.github.bigenergy.glassential.init.GlassentialBlockEntities;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
@@ -37,14 +36,8 @@ public class ClearFluidGlassBlock extends BigGlassBlockEntity {
         put(Direction.WEST, SHAPE_WEST);
     }};
 
-    public static final MapCodec<ClearFluidGlassBlock> CODEC = simpleCodec(ClearFluidGlassBlock::new);
     public ClearFluidGlassBlock(Properties properties) {
         super(properties);
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
     }
 
     @Override
