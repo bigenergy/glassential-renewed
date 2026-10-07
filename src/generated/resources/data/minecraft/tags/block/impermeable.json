@@ -41,6 +41,8 @@
     "glassential:glass_light_tinted_pane",
     "glassential:colorable_glass_pane",
     "glassential:colorable_stained_glass_pane",
+    "glassential:colorable_glass_slab",
+    "glassential:colorable_stained_glass_slab",
     "glassential:glass_slab"
   ]
 }

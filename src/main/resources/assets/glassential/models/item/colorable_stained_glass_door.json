@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "glassential:item/colorable_stained_glass_door"
+  }
+}

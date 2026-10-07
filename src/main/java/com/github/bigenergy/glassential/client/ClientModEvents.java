@@ -2,6 +2,7 @@ package com.github.bigenergy.glassential.client;
 
 import com.github.bigenergy.glassential.Glassential;
 import com.github.bigenergy.glassential.blocks.entity.ColorableGlassBlockEntity;
+import com.github.bigenergy.glassential.blocks.entity.GlassSettings;
 import com.github.bigenergy.glassential.blocks.entity.OneWayGlassBlockEntity;
 import com.github.bigenergy.glassential.client.gui.GlassPainterScreen;
 import com.github.bigenergy.glassential.client.model.OneWayBlockStateModel;
@@ -17,11 +18,8 @@ import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -58,12 +56,21 @@ public class ClientModEvents {
 
                 BlockState state = level.getBlockState(pos);
                 BlockEntity be = level.getBlockEntity(pos);
+                boolean wholePanel = GlassPainterItem.wholePanel(stack);
+
+                // From colorable glass, copy every setting, not only the color.
+                if (be instanceof ColorableGlassBlockEntity colorable) {
+                    GlassSettings copied = colorable.getSettings();
+                    ClientPacketDistributor.sendToServer(new GlassPainterPacket(copied, wholePanel));
+                    player.sendOverlayMessage(
+                        Component.translatable("message.glassential.brush.copy_all_success",
+                                String.format("#%06X", copied.color()))
+                            .withStyle(ChatFormatting.GREEN)
+                    );
+                    return;
+                }
 
                 int color = -1;
-
-                if (be instanceof ColorableGlassBlockEntity colorable) {
-                    color = colorable.getColor() & 0xFFFFFF;
-                }
 
                 if (color == -1) {
                     // 26.x: BlockColors.getColor is gone; iterate registered tint sources instead.
@@ -97,15 +104,9 @@ public class ClientModEvents {
                     return;
                 }
 
-                CustomData cd = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
-                CompoundTag t = cd.copyTag();
-                ClientPacketDistributor.sendToServer(new GlassPainterPacket(
-                    color,
-                    t.getBooleanOr("EmitLight", false),
-                    t.getBooleanOr("EmitRedstone", false),
-                    t.getBooleanOr("PassPlayer", false),
-                    t.getBooleanOr("PassEntity", false)
-                ));
+                // Any other block: take its color, keep the rest of the brush settings.
+                GlassSettings current = GlassPainterItem.settings(stack);
+                ClientPacketDistributor.sendToServer(new GlassPainterPacket(current.withColor(color), wholePanel));
 
                 String hex = String.format("#%06X", color & 0xFFFFFF);
                 player.sendOverlayMessage(
@@ -113,21 +114,9 @@ public class ClientModEvents {
                         .withStyle(ChatFormatting.GREEN)
                 );
             };
-
-            // Register client-side screen opener for the Glass Painter item
-            GlassPainterItem.OPEN_SCREEN = stack -> {
-                CustomData customData = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
-                CompoundTag tag = customData.copyTag();
-                int currentColor = tag.getIntOr("Color", 0xFFFFFF);
-                if (currentColor == 0) currentColor = 0xFFFFFF;
-                boolean emitLight = tag.getBooleanOr("EmitLight", false);
-                boolean emitRedstone = tag.getBooleanOr("EmitRedstone", false);
-                boolean passPlayer = tag.getBooleanOr("PassPlayer", false);
-                boolean passEntity = tag.getBooleanOr("PassEntity", false);
-                Minecraft.getInstance().setScreen(
-                    new GlassPainterScreen(stack, currentColor, emitLight, emitRedstone, passPlayer, passEntity)
-                );
-            };
+            GlassPainterItem.OPEN_SCREEN = stack -> Minecraft.getInstance().setScreen(
+                new GlassPainterScreen(GlassPainterItem.settings(stack), GlassPainterItem.wholePanel(stack))
+            );
 
             BlockColors bc = Minecraft.getInstance().getBlockColors();
 
@@ -191,7 +180,15 @@ public class ClientModEvents {
                     GlassentialBlocks.COLORABLE_GLASS.get(),
                     GlassentialBlocks.COLORABLE_STAINED_GLASS.get(),
                     GlassentialBlocks.COLORABLE_GLASS_PANE.get(),
-                    GlassentialBlocks.COLORABLE_STAINED_GLASS_PANE.get());
+                    GlassentialBlocks.COLORABLE_STAINED_GLASS_PANE.get(),
+                    GlassentialBlocks.COLORABLE_GLASS_STAIRS.get(),
+                    GlassentialBlocks.COLORABLE_STAINED_GLASS_STAIRS.get(),
+                    GlassentialBlocks.COLORABLE_GLASS_SLAB.get(),
+                    GlassentialBlocks.COLORABLE_STAINED_GLASS_SLAB.get(),
+                    GlassentialBlocks.COLORABLE_GLASS_DOOR.get(),
+                    GlassentialBlocks.COLORABLE_STAINED_GLASS_DOOR.get(),
+                    GlassentialBlocks.COLORABLE_GLASS_TRAPDOOR.get(),
+                    GlassentialBlocks.COLORABLE_STAINED_GLASS_TRAPDOOR.get());
         });
     }
 

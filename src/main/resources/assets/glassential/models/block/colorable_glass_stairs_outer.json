@@ -1,0 +1,10 @@
+{
+  "parent": "glassential:block/template/tinted_outer_stairs",
+  "render_type": "translucent",
+  "textures": {
+    "bottom": "glassential:block/glass",
+    "top": "glassential:block/glass",
+    "side": "glassential:block/glass",
+    "particle": "glassential:block/glass"
+  }
+}
