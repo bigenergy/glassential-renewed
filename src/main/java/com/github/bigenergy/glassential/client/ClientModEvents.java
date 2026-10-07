@@ -10,6 +10,7 @@ import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -18,8 +19,20 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.ChunkRenderTypeSet;
 import net.neoforged.neoforge.client.event.ModelEvent;
 
+import java.util.List;
+import java.util.function.Supplier;
+
 @EventBusSubscriber(modid = Glassential.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public class ClientModEvents {
+
+    /** Every block painted with the Glassential Brush. */
+    private static final List<Supplier<Block>> COLORABLE_BLOCKS = List.of(
+            GlassentialBlocks.COLORABLE_GLASS, GlassentialBlocks.COLORABLE_STAINED_GLASS,
+            GlassentialBlocks.COLORABLE_GLASS_PANE, GlassentialBlocks.COLORABLE_STAINED_GLASS_PANE,
+            GlassentialBlocks.COLORABLE_GLASS_STAIRS, GlassentialBlocks.COLORABLE_STAINED_GLASS_STAIRS,
+            GlassentialBlocks.COLORABLE_GLASS_SLAB, GlassentialBlocks.COLORABLE_STAINED_GLASS_SLAB,
+            GlassentialBlocks.COLORABLE_GLASS_DOOR, GlassentialBlocks.COLORABLE_STAINED_GLASS_DOOR,
+            GlassentialBlocks.COLORABLE_GLASS_TRAPDOOR, GlassentialBlocks.COLORABLE_STAINED_GLASS_TRAPDOOR);
 
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
@@ -40,10 +53,9 @@ public class ClientModEvents {
             // through them but that's an acceptable trade for the visual.
             ItemBlockRenderTypes.setRenderLayer(GlassentialBlocks.CLEAR_FLUID_GLASS.get(), RenderType.translucent());
             ItemBlockRenderTypes.setRenderLayer(GlassentialBlocks.CLEAR_FLUID_FAKE_GLASS.get(), RenderType.translucent());
-            ItemBlockRenderTypes.setRenderLayer(GlassentialBlocks.COLORABLE_GLASS.get(), RenderType.translucent());
-            ItemBlockRenderTypes.setRenderLayer(GlassentialBlocks.COLORABLE_STAINED_GLASS.get(), RenderType.translucent());
-            ItemBlockRenderTypes.setRenderLayer(GlassentialBlocks.COLORABLE_GLASS_PANE.get(), RenderType.translucent());
-            ItemBlockRenderTypes.setRenderLayer(GlassentialBlocks.COLORABLE_STAINED_GLASS_PANE.get(), RenderType.translucent());
+            for (Supplier<Block> colorable : COLORABLE_BLOCKS) {
+                ItemBlockRenderTypes.setRenderLayer(colorable.get(), RenderType.translucent());
+            }
 
             BlockColors bc = Minecraft.getInstance().getBlockColors();
 
@@ -72,7 +84,7 @@ public class ClientModEvents {
                 return -1;
             }, GlassentialBlocks.ONE_WAY_GLASS.get(), GlassentialBlocks.TINTED_ONE_WAY_GLASS.get());
 
-            // Colorable glass
+            // Every block that carries a ColorableGlassBlockEntity takes its tint from it
             bc.register((state, level, pos, tintIndex) -> {
                 if (level == null || pos == null) return 0xFFFFFF;
 
@@ -81,28 +93,7 @@ public class ClientModEvents {
                     return colorable.getColor();
                 }
                 return 0xFFFFFF;
-            }, GlassentialBlocks.COLORABLE_GLASS.get());
-
-            // Colorable stained glass
-            bc.register((state, level, pos, tintIndex) -> {
-                if (level == null || pos == null) return 0xFFFFFF;
-
-                var be = level.getBlockEntity(pos);
-                if (be instanceof ColorableGlassBlockEntity colorable) {
-                    return colorable.getColor();
-                }
-                return 0xFFFFFF;
-            }, GlassentialBlocks.COLORABLE_STAINED_GLASS.get());
-
-            // Colorable glass pane (same handler as the cube — same BE type)
-            bc.register((state, level, pos, tintIndex) -> {
-                if (level == null || pos == null) return 0xFFFFFF;
-                var be = level.getBlockEntity(pos);
-                if (be instanceof ColorableGlassBlockEntity colorable) {
-                    return colorable.getColor();
-                }
-                return 0xFFFFFF;
-            }, GlassentialBlocks.COLORABLE_GLASS_PANE.get(), GlassentialBlocks.COLORABLE_STAINED_GLASS_PANE.get());
+            }, COLORABLE_BLOCKS.stream().map(Supplier::get).toArray(Block[]::new));
         });
     }
 

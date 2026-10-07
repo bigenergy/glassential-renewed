@@ -1,16 +1,19 @@
 package com.github.bigenergy.glassential.client.gui;
 
+import com.github.bigenergy.glassential.blocks.entity.GlassSettings;
 import com.github.bigenergy.glassential.network.GlassPainterPacket;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Checkbox;
+import net.minecraft.client.gui.components.CycleButton;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 public class GlassPainterScreen extends Screen {
@@ -18,21 +21,19 @@ public class GlassPainterScreen extends Screen {
     private static final int GUI_WIDTH = 400;
     private static final int GUI_HEIGHT = 240;
     private static final int PICKER_SIZE = 180;
+    private static final int CONTROLS_X = 230;
+    private static final int CONTROLS_WIDTH = 160;
+    private static final int PREVIEW_Y = 156;
+    private static final int PREVIEW_SIZE = 40;
 
-    private final ItemStack painterStack;
-    private int selectedColor;
-    private boolean emitLight;
-    private boolean emitRedstone;
-    private boolean passPlayer;
-    private boolean passEntity;
+    private GlassSettings.LightMode light;
+    private int redstone;
+    private GlassSettings.PassMode pass;
+    private boolean invisible;
+    private boolean wholePanel;
 
     private int leftPos;
     private int topPos;
-
-    private Checkbox emitLightCheckbox;
-    private Checkbox emitRedstoneCheckbox;
-    private Checkbox passPlayerCheckbox;
-    private Checkbox passEntityCheckbox;
 
     // HSV color picker
     private float hue = 0;
@@ -49,16 +50,16 @@ public class GlassPainterScreen extends Screen {
     private ResourceLocation hueLocation;
     private float lastHue = -1;
 
-    public GlassPainterScreen(ItemStack stack, int currentColor, boolean emitLight, boolean emitRedstone, boolean passPlayer, boolean passEntity) {
+    public GlassPainterScreen(GlassSettings settings, boolean wholePanel) {
         super(Component.translatable("gui.glassential.glass_painter"));
-        this.painterStack = stack;
-        this.selectedColor = currentColor;
-        this.emitLight = emitLight;
-        this.emitRedstone = emitRedstone;
-        this.passPlayer = passPlayer;
-        this.passEntity = passEntity;
+        this.light = settings.light();
+        this.redstone = settings.redstone();
+        this.pass = settings.pass();
+        this.invisible = settings.invisible();
+        this.wholePanel = wholePanel;
 
         // Convert RGB to HSV
+        int currentColor = settings.color();
         float[] hsv = rgbToHsv(
             ((currentColor >> 16) & 0xFF) / 255f,
             ((currentColor >> 8) & 0xFF) / 255f,
@@ -80,38 +81,43 @@ public class GlassPainterScreen extends Screen {
         createPickerTexture();
         createHueTexture();
 
-        int checkboxX = leftPos + PICKER_SIZE + 70;
-        int checkboxStartY = topPos + 20;
-        int checkboxSpacing = 22;
+        int x = leftPos + CONTROLS_X;
+        int y = topPos + 22;
 
-        this.emitLightCheckbox = Checkbox.builder(Component.translatable("gui.glassential.emit_light"), this.font)
-                .pos(checkboxX, checkboxStartY)
-                .selected(this.emitLight)
-                .onValueChange((checkbox, selected) -> this.emitLight = selected)
-                .build();
+        this.addRenderableWidget(CycleButton.builder(GlassPainterScreen::lightName)
+                .withValues(GlassSettings.LightMode.values())
+                .withInitialValue(this.light)
+                .create(x, y, CONTROLS_WIDTH, 20, Component.translatable("gui.glassential.light"),
+                        (button, value) -> this.light = value));
+        y += 24;
 
-        this.emitRedstoneCheckbox = Checkbox.builder(Component.translatable("gui.glassential.emit_redstone"), this.font)
-                .pos(checkboxX, checkboxStartY + checkboxSpacing)
-                .selected(this.emitRedstone)
-                .onValueChange((checkbox, selected) -> this.emitRedstone = selected)
-                .build();
+        RedstoneSlider slider = new RedstoneSlider(x, y, CONTROLS_WIDTH, 20, this.redstone);
+        slider.setTooltip(Tooltip.create(Component.translatable("gui.glassential.redstone.tooltip")));
+        this.addRenderableWidget(slider);
+        y += 24;
 
-        this.passPlayerCheckbox = Checkbox.builder(Component.translatable("gui.glassential.pass_player"), this.font)
-                .pos(checkboxX, checkboxStartY + checkboxSpacing * 2)
-                .selected(this.passPlayer)
-                .onValueChange((checkbox, selected) -> this.passPlayer = selected)
-                .build();
+        this.addRenderableWidget(CycleButton.builder(GlassPainterScreen::passName)
+                .withValues(GlassSettings.PassMode.values())
+                .withInitialValue(this.pass)
+                .create(x, y, CONTROLS_WIDTH, 20, Component.translatable("gui.glassential.pass"),
+                        (button, value) -> this.pass = value));
+        y += 28;
 
-        this.passEntityCheckbox = Checkbox.builder(Component.translatable("gui.glassential.pass_entity"), this.font)
-                .pos(checkboxX, checkboxStartY + checkboxSpacing * 3)
-                .selected(this.passEntity)
-                .onValueChange((checkbox, selected) -> this.passEntity = selected)
-                .build();
+        this.addRenderableWidget(Checkbox.builder(Component.translatable("gui.glassential.invisible"), this.font)
+                .pos(x, y)
+                .maxWidth(CONTROLS_WIDTH)
+                .selected(this.invisible)
+                .onValueChange((checkbox, selected) -> this.invisible = selected)
+                .build());
+        y += 22;
 
-        this.addRenderableWidget(emitLightCheckbox);
-        this.addRenderableWidget(emitRedstoneCheckbox);
-        this.addRenderableWidget(passPlayerCheckbox);
-        this.addRenderableWidget(passEntityCheckbox);
+        this.addRenderableWidget(Checkbox.builder(Component.translatable("gui.glassential.whole_panel"), this.font)
+                .pos(x, y)
+                .maxWidth(CONTROLS_WIDTH)
+                .selected(this.wholePanel)
+                .tooltip(Tooltip.create(Component.translatable("gui.glassential.whole_panel.tooltip")))
+                .onValueChange((checkbox, selected) -> this.wholePanel = selected)
+                .build());
 
         // Apply button
         this.addRenderableWidget(Button.builder(Component.translatable("gui.glassential.apply"), button -> {
@@ -119,14 +125,47 @@ public class GlassPainterScreen extends Screen {
         }).bounds(leftPos + GUI_WIDTH / 2 - 50, topPos + GUI_HEIGHT - 30, 100, 20).build());
     }
 
-    private void saveAndClose() {
-        float[] rgb = hsvToRgb(hue, saturation, brightness);
-        this.selectedColor = (((int)(rgb[0] * 255) & 0xFF) << 16) |
-                            (((int)(rgb[1] * 255) & 0xFF) << 8) |
-                            ((int)(rgb[2] * 255) & 0xFF);
+    private static Component lightName(GlassSettings.LightMode mode) {
+        return Component.translatable("gui.glassential.light." + mode.serializedName());
+    }
 
-        PacketDistributor.sendToServer(new GlassPainterPacket(selectedColor, emitLight, emitRedstone, passPlayer, passEntity));
+    private static Component passName(GlassSettings.PassMode mode) {
+        return Component.translatable("gui.glassential.pass." + mode.serializedName());
+    }
+
+    private int currentColor() {
+        float[] rgb = hsvToRgb(hue, saturation, brightness);
+        return (((int)(rgb[0] * 255) & 0xFF) << 16) |
+               (((int)(rgb[1] * 255) & 0xFF) << 8) |
+               ((int)(rgb[2] * 255) & 0xFF);
+    }
+
+    private void saveAndClose() {
+        GlassSettings settings = new GlassSettings(currentColor(), light, redstone, pass, invisible);
+        PacketDistributor.sendToServer(new GlassPainterPacket(settings, wholePanel));
         this.onClose();
+    }
+
+    /** Comparator output strength, 0 to 15. */
+    private final class RedstoneSlider extends AbstractSliderButton {
+
+        RedstoneSlider(int x, int y, int width, int height, int initial) {
+            super(x, y, width, height, Component.empty(), initial / 15.0);
+            updateMessage();
+        }
+
+        @Override
+        protected void updateMessage() {
+            Component level = redstone == 0
+                    ? Component.translatable("gui.glassential.redstone.off")
+                    : Component.literal(Integer.toString(redstone));
+            setMessage(Component.translatable("gui.glassential.redstone", level));
+        }
+
+        @Override
+        protected void applyValue() {
+            redstone = (int) Math.round(value * 15);
+        }
     }
 
     @Override
@@ -155,21 +194,14 @@ public class GlassPainterScreen extends Screen {
         int hueSliderHeight = PICKER_SIZE;
         drawHueSlider(graphics, hueSliderX, hueSliderY, hueSliderWidth, hueSliderHeight);
 
-        // Draw color preview
-        int previewX = leftPos + PICKER_SIZE + 70;
-        int previewY = topPos + 115;
-        int previewSize = 80;
-        float[] rgb = hsvToRgb(hue, saturation, brightness);
-        int currentColor = (((int)(rgb[0] * 255) & 0xFF) << 16) |
-                          (((int)(rgb[1] * 255) & 0xFF) << 8) |
-                          ((int)(rgb[2] * 255) & 0xFF);
-        graphics.fill(previewX, previewY, previewX + previewSize, previewY + previewSize, 0xFF000000 | currentColor);
-        graphics.renderOutline(previewX, previewY, previewSize, previewSize, 0xFFFFFFFF);
-
-        // Draw hex color
+        // Draw color preview, with the hex value beside it
+        int previewX = leftPos + CONTROLS_X;
+        int previewY = topPos + PREVIEW_Y;
+        int currentColor = currentColor();
+        graphics.fill(previewX, previewY, previewX + PREVIEW_SIZE, previewY + PREVIEW_SIZE, 0xFF000000 | currentColor);
+        graphics.renderOutline(previewX, previewY, PREVIEW_SIZE, PREVIEW_SIZE, 0xFFFFFFFF);
         String hexColor = String.format("#%06X", currentColor);
-        int hexX = previewX + previewSize / 2 - this.font.width(hexColor) / 2;
-        graphics.drawString(this.font, hexColor, hexX, previewY + previewSize + 5, 0xFFFFFF, false);
+        graphics.drawString(this.font, hexColor, previewX + PREVIEW_SIZE + 8, previewY + PREVIEW_SIZE / 2 - 4, 0xFFFFFF, false);
 
         super.render(graphics, mouseX, mouseY, partialTick);
     }

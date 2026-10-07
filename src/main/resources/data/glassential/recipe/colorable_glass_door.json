@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GG",
+    "GG",
+    "GG"
+  ],
+  "key": {
+    "G": {
+      "item": "glassential:colorable_glass"
+    }
+  },
+  "result": {
+    "id": "glassential:colorable_glass_door",
+    "count": 3
+  }
+}

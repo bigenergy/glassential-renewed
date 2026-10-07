@@ -1,0 +1,7 @@
+{
+  "parent": "glassential:block/template/tinted_trapdoor_open",
+  "render_type": "translucent",
+  "textures": {
+    "texture": "glassential:block/glass_trapdoor"
+  }
+}

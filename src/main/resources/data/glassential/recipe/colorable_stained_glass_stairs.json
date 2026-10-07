@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "G  ",
+    "GG ",
+    "GGG"
+  ],
+  "key": {
+    "G": {
+      "item": "glassential:colorable_stained_glass"
+    }
+  },
+  "result": {
+    "id": "glassential:colorable_stained_glass_stairs",
+    "count": 4
+  }
+}
