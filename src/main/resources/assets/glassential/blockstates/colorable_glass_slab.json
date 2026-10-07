@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "glassential:block/colorable_glass_slab"
+    },
+    "type=top": {
+      "model": "glassential:block/colorable_glass_slab_top"
+    },
+    "type=double": {
+      "model": "glassential:block/colorable_glass_slab_double"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/slab",
+  "render_type": "translucent",
+  "textures": {
+    "bottom": "glassential:block/colorable_glass_rainbow",
+    "top": "glassential:block/colorable_glass_rainbow",
+    "side": "glassential:block/colorable_glass_rainbow"
+  }
+}

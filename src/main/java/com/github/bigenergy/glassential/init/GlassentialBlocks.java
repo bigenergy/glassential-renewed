@@ -4,6 +4,7 @@ import com.github.bigenergy.glassential.Glassential;
 import com.github.bigenergy.glassential.blocks.*;
 import com.github.bigenergy.glassential.blocks.doors.*;
 import com.github.bigenergy.glassential.blocks.panes.*;
+import com.github.bigenergy.glassential.blocks.slabs.ColorableGlassSlabBlock;
 import com.github.bigenergy.glassential.blocks.slabs.GlassSlabBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.EntityType;
@@ -406,6 +407,32 @@ public class GlassentialBlocks {
     public static final DeferredBlock<Block> COLORABLE_STAINED_GLASS_PANE = registerPane("colorable_stained_glass_pane",
             com.github.bigenergy.glassential.blocks.panes.ColorableGlassPaneBlock::new,
             GlassentialBlocks::glassPaneProp, false);
+
+    // Colorable shapes: painted with the Glassential Brush, like Colorable Glass.
+    public static final DeferredBlock<Block> COLORABLE_GLASS_STAIRS = registerBlock("colorable_glass_stairs",
+            props -> new ColorableGlassStairsBlock(COLORABLE_GLASS.get().defaultBlockState(), props),
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), false);
+    public static final DeferredBlock<Block> COLORABLE_GLASS_SLAB = registerSlab("colorable_glass_slab",
+            ColorableGlassSlabBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), false);
+    public static final DeferredBlock<Block> COLORABLE_GLASS_DOOR = registerDoor("colorable_glass_door",
+            props -> new ColorableGlassDoorBlock(props, BlockSetType.OAK),
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), false);
+    public static final DeferredBlock<Block> COLORABLE_GLASS_TRAPDOOR = registerTrapDoor("colorable_glass_trapdoor",
+            props -> new ColorableGlassTrapDoorBlock(props, BlockSetType.OAK),
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), false);
+    public static final DeferredBlock<Block> COLORABLE_STAINED_GLASS_STAIRS = registerBlock("colorable_stained_glass_stairs",
+            props -> new ColorableGlassStairsBlock(COLORABLE_STAINED_GLASS.get().defaultBlockState(), props),
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), false);
+    public static final DeferredBlock<Block> COLORABLE_STAINED_GLASS_SLAB = registerSlab("colorable_stained_glass_slab",
+            ColorableGlassSlabBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), false);
+    public static final DeferredBlock<Block> COLORABLE_STAINED_GLASS_DOOR = registerDoor("colorable_stained_glass_door",
+            props -> new ColorableGlassDoorBlock(props, BlockSetType.OAK),
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), false);
+    public static final DeferredBlock<Block> COLORABLE_STAINED_GLASS_TRAPDOOR = registerTrapDoor("colorable_stained_glass_trapdoor",
+            props -> new ColorableGlassTrapDoorBlock(props, BlockSetType.OAK),
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), false);
 
     // Slab
     public static final DeferredBlock<Block> GLASS_SLAB = registerSlab("glass_slab",
