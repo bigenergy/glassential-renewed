@@ -1,0 +1,10 @@
+{
+  "parent": "glassential:block/template/tinted_slab_top",
+  "render_type": "translucent",
+  "textures": {
+    "bottom": "glassential:block/white_stained_glass",
+    "top": "glassential:block/white_stained_glass",
+    "side": "glassential:block/white_stained_glass",
+    "particle": "glassential:block/white_stained_glass"
+  }
+}

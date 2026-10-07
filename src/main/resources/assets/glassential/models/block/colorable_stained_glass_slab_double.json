@@ -1,0 +1,7 @@
+{
+  "parent": "glassential:block/template/tinted_cube_all",
+  "render_type": "translucent",
+  "textures": {
+    "all": "glassential:block/white_stained_glass"
+  }
+}

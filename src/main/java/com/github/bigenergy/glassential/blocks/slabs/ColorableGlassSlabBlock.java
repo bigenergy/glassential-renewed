@@ -1,0 +1,70 @@
+package com.github.bigenergy.glassential.blocks.slabs;
+
+import com.github.bigenergy.glassential.blocks.ColorableGlass;
+import com.github.bigenergy.glassential.init.GlassentialBlockEntities;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+/** A slab that the Glassential Brush can paint, like Colorable Glass. */
+public class ColorableGlassSlabBlock extends SlabBlock implements EntityBlock {
+
+    public ColorableGlassSlabBlock(Properties properties) {
+        super(properties.lightLevel(ColorableGlass::lightLevel));
+        this.registerDefaultState(ColorableGlass.withDefaults(this.defaultBlockState()));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
+        ColorableGlass.addProperties(builder);
+    }
+
+    @Override
+    protected @NotNull RenderShape getRenderShape(@NotNull BlockState state) {
+        return ColorableGlass.renderShape(state);
+    }
+
+    @Override
+    protected int getLightDampening(BlockState state) {
+        return ColorableGlass.blocksLight(state) ? 15 : super.getLightDampening(state);
+    }
+
+    @Override
+    protected boolean propagatesSkylightDown(BlockState state) {
+        return !ColorableGlass.blocksLight(state) && super.propagatesSkylightDown(state);
+    }
+
+    @Override
+    protected boolean hasAnalogOutputSignal(BlockState state) {
+        return true;
+    }
+
+    @Override
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
+        return ColorableGlass.analogSignal(level, pos);
+    }
+
+    @Override
+    protected @NotNull VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return ColorableGlass.collisionShape(super.getCollisionShape(state, level, pos, context), level, pos, context);
+    }
+
+    @Nullable
+    @Override
+    public BlockEntity newBlockEntity(@NotNull BlockPos pos, @NotNull BlockState state) {
+        return GlassentialBlockEntities.COLORABLE_GLASS.get().create(pos, state);
+    }
+}

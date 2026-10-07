@@ -1,97 +1,57 @@
 package com.github.bigenergy.glassential.blocks.entity;
 
+import com.github.bigenergy.glassential.blocks.ColorableGlass;
 import com.github.bigenergy.glassential.init.GlassentialBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class ColorableGlassBlockEntity extends BlockEntity {
-    private int color = 0xFFFFFF; // Default white
-    private boolean emitLight = false;
-    private boolean emitRedstone = false;
-    private boolean passPlayer = false;
-    private boolean passEntity = false;
+
+    private GlassSettings settings = GlassSettings.DEFAULT;
 
     public ColorableGlassBlockEntity(BlockPos pPos, BlockState pBlockState) {
         super(GlassentialBlockEntities.COLORABLE_GLASS.get(), pPos, pBlockState);
     }
 
+    public GlassSettings getSettings() {
+        return settings;
+    }
+
     public int getColor() {
-        return color;
+        return settings.color();
     }
 
     public void setColor(int color) {
-        this.color = color;
+        applySettings(settings.withColor(color));
+    }
+
+    /**
+     * Applies a whole brush configuration with a single block update. Painting is
+     * server-authoritative: clients only ever receive the result.
+     */
+    public void applySettings(GlassSettings newSettings) {
+        this.settings = newSettings;
         setChanged();
-        if (level != null && !level.isClientSide()) {
-            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
-            if (emitLight) {
-                level.getChunkSource().getLightEngine().checkBlock(worldPosition);
-            }
+        if (level == null || level.isClientSide()) {
+            return;
         }
-    }
-
-    public boolean getEmitLight() {
-        return emitLight;
-    }
-
-    public void setEmitLight(boolean emitLight) {
-        this.emitLight = emitLight;
-        setChanged();
-        if (level != null && !level.isClientSide()) {
-            BlockState currentState = getBlockState();
-            if (currentState.hasProperty(com.github.bigenergy.glassential.blocks.ColorableGlassBlock.LIT)) {
-                level.setBlock(worldPosition, currentState.setValue(com.github.bigenergy.glassential.blocks.ColorableGlassBlock.LIT, emitLight), Block.UPDATE_ALL);
-            } else if (currentState.hasProperty(com.github.bigenergy.glassential.blocks.ColorableStainedGlassBlock.LIT)) {
-                level.setBlock(worldPosition, currentState.setValue(com.github.bigenergy.glassential.blocks.ColorableStainedGlassBlock.LIT, emitLight), Block.UPDATE_ALL);
-            }
-            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        BlockState current = getBlockState();
+        BlockState wanted = ColorableGlass.withSettings(current, newSettings);
+        if (wanted != current) {
+            // Light emission, light blocking and invisibility live in the block state.
+            level.setBlock(worldPosition, wanted, Block.UPDATE_ALL);
         }
-    }
-
-    public boolean getEmitRedstone() {
-        return emitRedstone;
-    }
-
-    public void setEmitRedstone(boolean emitRedstone) {
-        this.emitRedstone = emitRedstone;
-        setChanged();
-        if (level != null && !level.isClientSide()) {
-            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
-        }
-    }
-
-    public boolean getPassPlayer() {
-        return passPlayer;
-    }
-
-    public void setPassPlayer(boolean passPlayer) {
-        this.passPlayer = passPlayer;
-        setChanged();
-        if (level != null && !level.isClientSide()) {
-            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
-        }
-    }
-
-    public boolean getPassEntity() {
-        return passEntity;
-    }
-
-    public void setPassEntity(boolean passEntity) {
-        this.passEntity = passEntity;
-        setChanged();
-        if (level != null && !level.isClientSide()) {
-            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
-        }
+        level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
     }
 
     public void clientRefresh() {
@@ -104,21 +64,13 @@ public class ColorableGlassBlockEntity extends BlockEntity {
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        output.putInt("Color", color);
-        output.putBoolean("EmitLight", emitLight);
-        output.putBoolean("EmitRedstone", emitRedstone);
-        output.putBoolean("PassPlayer", passPlayer);
-        output.putBoolean("PassEntity", passEntity);
+        settings.save(output);
     }
 
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        color = input.getIntOr("Color", 0xFFFFFF);
-        emitLight = input.getBooleanOr("EmitLight", false);
-        emitRedstone = input.getBooleanOr("EmitRedstone", false);
-        passPlayer = input.getBooleanOr("PassPlayer", false);
-        passEntity = input.getBooleanOr("PassEntity", false);
+        settings = GlassSettings.load(input);
     }
 
     @Override

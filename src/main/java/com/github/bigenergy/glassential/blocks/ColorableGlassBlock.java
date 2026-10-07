@@ -1,12 +1,10 @@
 package com.github.bigenergy.glassential.blocks;
 
-import com.github.bigenergy.glassential.blocks.entity.ColorableGlassBlockEntity;
 import com.github.bigenergy.glassential.init.GlassentialBlockEntities;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -19,8 +17,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.EntityCollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -28,16 +24,16 @@ import org.jetbrains.annotations.Nullable;
 public class ColorableGlassBlock extends BaseEntityBlock {
 
     public static final MapCodec<ColorableGlassBlock> CODEC = simpleCodec(ColorableGlassBlock::new);
-    public static final BooleanProperty LIT = BooleanProperty.create("lit");
+    public static final BooleanProperty LIT = ColorableGlass.LIT;
 
     public ColorableGlassBlock(Properties properties) {
-        super(properties.lightLevel(state -> state.getValue(LIT) ? 15 : 0));
-        this.registerDefaultState(this.stateDefinition.any().setValue(LIT, false));
+        super(properties.lightLevel(ColorableGlass::lightLevel));
+        this.registerDefaultState(ColorableGlass.withDefaults(this.stateDefinition.any()));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> pBuilder) {
-        pBuilder.add(LIT);
+        ColorableGlass.addProperties(pBuilder);
     }
 
     @Override
@@ -47,16 +43,17 @@ public class ColorableGlassBlock extends BaseEntityBlock {
 
     @Override
     public @NotNull RenderShape getRenderShape(@NotNull BlockState pState) {
-        return RenderShape.MODEL;
+        return ColorableGlass.renderShape(pState);
     }
 
     @Override
-    public int getLightEmission(BlockState state, BlockGetter level, BlockPos pos) {
-        var be = level.getBlockEntity(pos);
-        if (be instanceof ColorableGlassBlockEntity colorable && colorable.getEmitLight()) {
-            return 15;
-        }
-        return super.getLightEmission(state, level, pos);
+    protected int getLightDampening(BlockState state) {
+        return ColorableGlass.blocksLight(state) ? 15 : super.getLightDampening(state);
+    }
+
+    @Override
+    protected boolean propagatesSkylightDown(BlockState state) {
+        return !ColorableGlass.blocksLight(state) && super.propagatesSkylightDown(state);
     }
 
     @Override
@@ -71,11 +68,7 @@ public class ColorableGlassBlock extends BaseEntityBlock {
 
     @Override
     protected int getAnalogOutputSignal(BlockState pState, Level pLevel, BlockPos pPos, Direction pDirection) {
-        var be = pLevel.getBlockEntity(pPos);
-        if (be instanceof ColorableGlassBlockEntity colorable && colorable.getEmitRedstone()) {
-            return 15;
-        }
-        return 0;
+        return ColorableGlass.analogSignal(pLevel, pPos);
     }
 
     @Override
@@ -90,26 +83,12 @@ public class ColorableGlassBlock extends BaseEntityBlock {
 
     @Override
     public boolean skipRendering(BlockState pState, BlockState pAdjacentBlockState, Direction pDirection) {
-        return pAdjacentBlockState.is(this) || super.skipRendering(pState, pAdjacentBlockState, pDirection);
+        return ColorableGlass.hidesFace(pState, pAdjacentBlockState) || super.skipRendering(pState, pAdjacentBlockState, pDirection);
     }
 
     @Override
     public @NotNull VoxelShape getCollisionShape(BlockState pState, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext) {
-        var be = pLevel.getBlockEntity(pPos);
-        if (be instanceof ColorableGlassBlockEntity colorable) {
-            // Check if player should pass through
-            if (colorable.getPassPlayer() && pContext instanceof EntityCollisionContext entityContext) {
-                var entity = entityContext.getEntity();
-                if (entity instanceof Player) {
-                    return Shapes.empty();
-                }
-            }
-            // Check if all entities should pass through
-            if (colorable.getPassEntity()) {
-                return Shapes.empty();
-            }
-        }
-        return super.getCollisionShape(pState, pLevel, pPos, pContext);
+        return ColorableGlass.collisionShape(super.getCollisionShape(pState, pLevel, pPos, pContext), pLevel, pPos, pContext);
     }
 
     @Nullable

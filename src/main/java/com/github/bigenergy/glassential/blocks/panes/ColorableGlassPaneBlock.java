@@ -1,59 +1,62 @@
 package com.github.bigenergy.glassential.blocks.panes;
 
-import com.github.bigenergy.glassential.blocks.entity.ColorableGlassBlockEntity;
+import com.github.bigenergy.glassential.blocks.ColorableGlass;
 import com.github.bigenergy.glassential.init.GlassentialBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.IronBarsBlock;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.EntityCollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Pane variant of ColorableGlassBlock. Same per-block dynamic color, light, redstone
- * and pass-through settings — just shaped like a pane. Shares ColorableGlassBlockEntity
- * with the cube variants, so the Glass Painter Brush works on it identically.
+ * Pane variant of ColorableGlassBlock. Same per-block color and settings — just shaped
+ * like a pane. Shares ColorableGlassBlockEntity with the cube variants, so the Glass
+ * Painter Brush works on it identically.
  */
 public class ColorableGlassPaneBlock extends IronBarsBlock implements EntityBlock {
 
-    public static final BooleanProperty LIT = BooleanProperty.create("lit");
+    public static final BooleanProperty LIT = ColorableGlass.LIT;
 
     public ColorableGlassPaneBlock(Properties properties) {
-        super(properties.lightLevel(state -> state.getValue(LIT) ? 15 : 0));
-        this.registerDefaultState(this.stateDefinition.any()
+        super(properties.lightLevel(ColorableGlass::lightLevel));
+        this.registerDefaultState(ColorableGlass.withDefaults(this.stateDefinition.any()
                 .setValue(NORTH, false)
                 .setValue(EAST, false)
                 .setValue(SOUTH, false)
                 .setValue(WEST, false)
-                .setValue(WATERLOGGED, false)
-                .setValue(LIT, false));
+                .setValue(WATERLOGGED, false)));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(LIT);
+        ColorableGlass.addProperties(builder);
     }
 
     @Override
-    public int getLightEmission(BlockState state, BlockGetter level, BlockPos pos) {
-        BlockEntity be = level.getBlockEntity(pos);
-        if (be instanceof ColorableGlassBlockEntity colorable && colorable.getEmitLight()) {
-            return 15;
-        }
-        return super.getLightEmission(state, level, pos);
+    protected @NotNull RenderShape getRenderShape(@NotNull BlockState state) {
+        return ColorableGlass.renderShape(state);
+    }
+
+    @Override
+    protected int getLightDampening(BlockState state) {
+        return ColorableGlass.blocksLight(state) ? 15 : super.getLightDampening(state);
+    }
+
+    @Override
+    protected boolean propagatesSkylightDown(BlockState state) {
+        return !ColorableGlass.blocksLight(state) && super.propagatesSkylightDown(state);
     }
 
     @Override
@@ -63,26 +66,21 @@ public class ColorableGlassPaneBlock extends IronBarsBlock implements EntityBloc
 
     @Override
     protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
-        BlockEntity be = level.getBlockEntity(pos);
-        if (be instanceof ColorableGlassBlockEntity colorable && colorable.getEmitRedstone()) {
-            return 15;
+        return ColorableGlass.analogSignal(level, pos);
+    }
+
+    @Override
+    public boolean skipRendering(BlockState state, BlockState adjacent, Direction direction) {
+        // An invisible neighbour no longer covers the joint, so this pane has to draw it.
+        if (adjacent.is(this) && adjacent.getValue(ColorableGlass.INVISIBLE)) {
+            return false;
         }
-        return 0;
+        return super.skipRendering(state, adjacent, direction);
     }
 
     @Override
     public @NotNull VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        BlockEntity be = level.getBlockEntity(pos);
-        if (be instanceof ColorableGlassBlockEntity colorable) {
-            if (colorable.getPassPlayer() && context instanceof EntityCollisionContext ec
-                    && ec.getEntity() instanceof Player) {
-                return Shapes.empty();
-            }
-            if (colorable.getPassEntity()) {
-                return Shapes.empty();
-            }
-        }
-        return super.getCollisionShape(state, level, pos, context);
+        return ColorableGlass.collisionShape(super.getCollisionShape(state, level, pos, context), level, pos, context);
     }
 
     @Nullable

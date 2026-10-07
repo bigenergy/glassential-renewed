@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SG",
+    "GS"
+  ],
+  "key": {
+    "S": "glassential:colorable_stained_glass_slab",
+    "G": "glassential:colorable_stained_glass"
+  },
+  "result": {
+    "id": "glassential:colorable_stained_glass_trapdoor",
+    "count": 2
+  }
+}

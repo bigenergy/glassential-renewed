@@ -38,7 +38,15 @@ public class GlassentialBlockEntities {
                             GlassentialBlocks.COLORABLE_GLASS.get(),
                             GlassentialBlocks.COLORABLE_STAINED_GLASS.get(),
                             GlassentialBlocks.COLORABLE_GLASS_PANE.get(),
-                            GlassentialBlocks.COLORABLE_STAINED_GLASS_PANE.get()
+                            GlassentialBlocks.COLORABLE_STAINED_GLASS_PANE.get(),
+                            GlassentialBlocks.COLORABLE_GLASS_STAIRS.get(),
+                            GlassentialBlocks.COLORABLE_GLASS_SLAB.get(),
+                            GlassentialBlocks.COLORABLE_GLASS_DOOR.get(),
+                            GlassentialBlocks.COLORABLE_GLASS_TRAPDOOR.get(),
+                            GlassentialBlocks.COLORABLE_STAINED_GLASS_STAIRS.get(),
+                            GlassentialBlocks.COLORABLE_STAINED_GLASS_SLAB.get(),
+                            GlassentialBlocks.COLORABLE_STAINED_GLASS_DOOR.get(),
+                            GlassentialBlocks.COLORABLE_STAINED_GLASS_TRAPDOOR.get()
                     )
             );
 
