@@ -7,7 +7,6 @@ import com.github.bigenergy.glassential.datagen.GlassentialItemTag;
 import com.github.bigenergy.glassential.init.GlassentialBlockEntities;
 import com.github.bigenergy.glassential.init.GlassentialBlocks;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.RegistrySetBuilder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
@@ -20,18 +19,16 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
+import net.neoforged.neoforge.data.event.GatherDataRegistryEntriesEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import java.util.List;
 import java.util.Locale;
-import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
 @Mod(Glassential.MODID)
@@ -72,10 +69,9 @@ public class Glassential {
         CREATIVE_MODE_TABS.register(modEventBus);
 
         NeoForge.EVENT_BUS.register(this);
+        modEventBus.addListener(this::gatherRegistryEntries);
         modEventBus.addListener(this::gatherData);
         //modEventBus.addListener();
-
-        modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
     }
 
     public static Identifier prefix(String name) {
@@ -105,21 +101,16 @@ public class Glassential {
         LOGGER.info("Starting Glassential Renewed");
     }
 
+    // Since 26.3 loot tables are a reloadable datapack registry: LootTableProvider is a
+    // registry bootstrap, gathered through its own event rather than added as a DataProvider.
+    private void gatherRegistryEntries(GatherDataRegistryEntriesEvent e) {
+        e.lootTable(new LootTableProvider.SubProviderEntry(GlassentialBlockLoot::new, LootContextParamSets.BLOCK));
+    }
+
     private void gatherData(GatherDataEvent.Server e) {
         DataGenerator gen = e.getGenerator();
         PackOutput out = gen.getPackOutput();
         CompletableFuture<HolderLookup.Provider> lookup = e.getWorldLookupProvider();
-
-        // Since 26.3 loot tables are a reloadable datapack registry: LootTableProvider is a
-        // registry bootstrap now, not a DataProvider of its own.
-        e.createReloadableRegistryObjects(new RegistrySetBuilder()
-                .add(Registries.LOOT_TABLE, new LootTableProvider(
-                        Set.of(),
-                        List.of(new LootTableProvider.SubProviderEntry(
-                                GlassentialBlockLoot::new,
-                                LootContextParamSets.BLOCK
-                        ))
-                )));
 
         var blockTags = gen.addProvider(true,
                 new GlassentialBlockTag(out, lookup));
