@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "glassential:block/dark_ethereal_reverse"
+    "layer0": "glassential:item/glass_dark_ethereal_reverse_pane"
   }
 }
