@@ -1,3 +1,30 @@
+Glassential Renewed 3.4.8
+================
+### Added
+- Colorable Glass and Colorable Stained Glass stairs, slabs, doors and
+  trapdoors. Painted with the Glassential Brush just like the full
+  blocks; a door is always painted as a whole.
+- New brush settings:
+  - Light: normal, glows, or blocks light completely
+  - Redstone strength 0-15, read by a comparator
+  - Invisible
+  - Pass-through: nobody, everyone, players, all but players, animals
+    or hostile mobs
+  - Whole panel: one click paints every connected block of the same
+    kind (up to 1024)
+- Shift + right-click on colorable glass now copies all of its settings
+  into the brush, not only the colour.
+- The brush tooltip shows its current settings.
+
+Blocks and brushes from older versions keep their settings: Emit
+Redstone becomes strength 15, Pass Player / Pass Entity become Players /
+Everyone.
+
+### Fixed
+- Glass pane items (Dark Ethereal, Ethereal, Ghostly, Light, Redstone
+  and their variants) showed the missing texture in the creative menu
+  with Fusion 1.3+.
+
 Glassential Renewed 3.4.7
 ================
 ### Fixed
