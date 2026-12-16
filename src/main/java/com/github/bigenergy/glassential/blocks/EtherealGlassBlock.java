@@ -17,8 +17,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Consumer;
+import net.minecraft.world.item.ItemStack;
+import java.util.List;
 
-public class EtherealGlassBlock extends TransparentBlock {
+public class EtherealGlassBlock extends TransparentBlock implements GlassTooltip {
 
     private final boolean collidePlayers;
 
@@ -31,5 +33,10 @@ public class EtherealGlassBlock extends TransparentBlock {
     public @NotNull VoxelShape getCollisionShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
     	//Ty KingLemming for finding that new way for the old behavior
         return (context instanceof EntityCollisionContext && ((EntityCollisionContext)context).getEntity() instanceof Player) == collidePlayers ? state.getShape(world, pos) : Shapes.empty();
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(Component.translatable(collidePlayers ? "tooltip.glassential.ethereal_reverse" : "tooltip.glassential.ethereal").withStyle(ChatFormatting.GRAY));
     }
 }

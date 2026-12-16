@@ -24,12 +24,18 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.TooltipFlag;
+import java.util.List;
+import com.github.bigenergy.glassential.blocks.GlassTooltip;
 
 /**
  * A door that the Glassential Brush can paint. Each half has its own block entity; the
  * brush always paints both (see {@link ColorableGlass#paint}).
  */
-public class ColorableGlassDoorBlock extends DoorBlock implements EntityBlock {
+public class ColorableGlassDoorBlock extends DoorBlock implements EntityBlock, GlassTooltip {
 
     public ColorableGlassDoorBlock(Properties properties, BlockSetType blockSetType) {
         super(blockSetType, properties.noOcclusion().lightLevel(ColorableGlass::lightLevel));
@@ -89,5 +95,10 @@ public class ColorableGlassDoorBlock extends DoorBlock implements EntityBlock {
             return InteractionResult.PASS;
         }
         return super.useItemOn(stack, state, level, pos, player, hand, hit);
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(Component.translatable("tooltip.glassential.colorable").withStyle(ChatFormatting.GRAY));
     }
 }

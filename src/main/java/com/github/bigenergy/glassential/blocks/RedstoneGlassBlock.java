@@ -5,8 +5,14 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import java.util.List;
 
-public class RedstoneGlassBlock extends TransparentBlock {
+public class RedstoneGlassBlock extends TransparentBlock implements GlassTooltip {
 
     public RedstoneGlassBlock(Properties settings) {
         super(settings);
@@ -20,5 +26,10 @@ public class RedstoneGlassBlock extends TransparentBlock {
     @Override
     public int getSignal(BlockState state, BlockGetter world, BlockPos pos, Direction direction) {
         return 15;
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(Component.translatable("tooltip.glassential.redstone").withStyle(ChatFormatting.RED));
     }
 }

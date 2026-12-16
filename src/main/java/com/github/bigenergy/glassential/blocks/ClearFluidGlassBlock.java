@@ -20,8 +20,14 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import java.util.List;
 
-public class ClearFluidGlassBlock extends BigGlassBlockEntity {
+public class ClearFluidGlassBlock extends BigGlassBlockEntity implements GlassTooltip {
     protected static final VoxelShape SHAPE_DOWN = Block.box(0.0D, 0.0D, 0.0D, 16.0D, 0.01D, 16.0D);
     protected static final VoxelShape SHAPE_UP = Block.box(0.0D, 15.99D, 0.0D, 16.0D, 16.0D, 16.0D);
     protected static final VoxelShape SHAPE_NORTH = Block.box(0.0D, 0.0D, 0.0D, 16.0D, 16.0D, 0.01D);
@@ -115,5 +121,10 @@ public class ClearFluidGlassBlock extends BigGlassBlockEntity {
     @Override
     public BlockEntity newBlockEntity(BlockPos pPos, BlockState pState) {
         return GlassentialBlockEntities.CLEAR_FLUID_GLASS.get().create(pPos, pState);
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(Component.translatable("tooltip.glassential.clear_fluid").withStyle(ChatFormatting.GRAY));
     }
 }

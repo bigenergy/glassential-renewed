@@ -9,9 +9,17 @@ import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 
 import java.util.function.Consumer;
+import net.minecraft.world.item.ItemStack;
+import java.util.List;
+import com.github.bigenergy.glassential.blocks.GlassTooltip;
 
-public class ObsidianGlassTrapDoor extends TrapDoorBlock {
+public class ObsidianGlassTrapDoor extends TrapDoorBlock implements GlassTooltip {
     public ObsidianGlassTrapDoor(Properties properties, BlockSetType blockSetType) {
         super(blockSetType, properties.noOcclusion());
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(Component.translatable("tooltip.glassential.protected_trapdoor").withStyle(ChatFormatting.GRAY));
     }
 }
