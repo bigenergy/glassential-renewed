@@ -13,7 +13,8 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
@@ -121,7 +122,7 @@ public class GlassentialBlocks {
 
     private static DeferredBlock<Block> registerDyedDoorColoredProps(String name, DyeColor color, BlockSetType setType) {
         return registerDyedDoor(name, color,
-                props -> new GlassDoor(props.mapColor(color.getMapColor()), setType),
+                props -> new GlassDoor(props.mapColor(MapColor.DYE_TO_DEFAULT_COLOR.pick(color)), setType),
                 () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS));
     }
 
@@ -134,7 +135,7 @@ public class GlassentialBlocks {
 
     private static DeferredBlock<Block> registerDyedTrapdoorColoredProps(String name, DyeColor color, BlockSetType setType) {
         return registerDyedTrapdoor(name, color,
-                props -> new GlassTrapDoor(props.mapColor(color.getMapColor()), setType),
+                props -> new GlassTrapDoor(props.mapColor(MapColor.DYE_TO_DEFAULT_COLOR.pick(color)), setType),
                 () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), true);
     }
 
@@ -149,7 +150,7 @@ public class GlassentialBlocks {
         return BlockBehaviour.Properties.of()
                 .instrument(NoteBlockInstrument.HAT)
                 .strength(0.3F)
-                .sound(SoundType.GLASS)
+                .sound(BlockSoundSets.GLASS)
                 .noOcclusion();
     }
     private static Block.Properties glassProtectedProp() {
@@ -225,10 +226,10 @@ public class GlassentialBlocks {
             GlassentialBlocks::glassProp, false);
     public static final DeferredBlock<Block> CLEAR_FLUID_GLASS = registerGlass("clear_fluid_glass",
             ClearFluidGlassBlock::new,
-            () -> BlockBehaviour.Properties.of().strength(0.6F).sound(SoundType.GLASS), false);
+            () -> BlockBehaviour.Properties.of().strength(0.6F).sound(BlockSoundSets.GLASS), false);
     public static final DeferredBlock<Block> CLEAR_FLUID_FAKE_GLASS = registerGlass("clear_fluid_fake_glass",
             props -> new ClearFluidFakeGlassBlock(props.isSuffocating((s, l, p) -> false)),
-            () -> BlockBehaviour.Properties.of().strength(0.6F).sound(SoundType.GLASS), false);
+            () -> BlockBehaviour.Properties.of().strength(0.6F).sound(BlockSoundSets.GLASS), false);
 
     // Lamps
     public static final DeferredBlock<Block> GLASS_LAVA_LAMP = registerGlass("glass_lava_lamp",
@@ -246,28 +247,28 @@ public class GlassentialBlocks {
 
     // Doors
     public static final DeferredBlock<Block> GLASS_DOOR = registerDoor("glass_door",
-            props -> new GlassDoor(props, BlockSetType.OAK),
+            props -> new GlassDoor(props, BlockSetType.DEFAULT_WOOD),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), true);
     public static final DeferredBlock<Block> DARK_ETHEREAL_DOOR = registerDoor("dark_ethereal_door",
-            props -> new GlassEtherealDoor(props.isValidSpawn(GlassentialBlocks::never), BlockSetType.OAK, false),
+            props -> new GlassEtherealDoor(props.isValidSpawn(GlassentialBlocks::never), BlockSetType.DEFAULT_WOOD, false),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), false);
     public static final DeferredBlock<Block> DARK_ETHEREAL_REVERSE_DOOR = registerDoor("dark_ethereal_reverse_door",
-            props -> new GlassEtherealDoor(props.isValidSpawn(GlassentialBlocks::never), BlockSetType.OAK, true),
+            props -> new GlassEtherealDoor(props.isValidSpawn(GlassentialBlocks::never), BlockSetType.DEFAULT_WOOD, true),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), false);
     public static final DeferredBlock<Block> ETHEREAL_DOOR = registerDoor("ethereal_door",
-            props -> new GlassEtherealDoor(props.isValidSpawn(GlassentialBlocks::never), BlockSetType.OAK, false),
+            props -> new GlassEtherealDoor(props.isValidSpawn(GlassentialBlocks::never), BlockSetType.DEFAULT_WOOD, false),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), false);
     public static final DeferredBlock<Block> ETHEREAL_REVERSE_DOOR = registerDoor("ethereal_reverse_door",
-            props -> new GlassEtherealDoor(props.isValidSpawn(GlassentialBlocks::never), BlockSetType.OAK, true),
+            props -> new GlassEtherealDoor(props.isValidSpawn(GlassentialBlocks::never), BlockSetType.DEFAULT_WOOD, true),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), false);
     public static final DeferredBlock<Block> LIGHT_DOOR = registerDoor("light_door",
-            props -> new GlassLightDoor(props.lightLevel(b -> 15), BlockSetType.OAK),
+            props -> new GlassLightDoor(props.lightLevel(b -> 15), BlockSetType.DEFAULT_WOOD),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), false);
     public static final DeferredBlock<Block> REDSTONE_DOOR = registerDoor("redstone_door",
-            props -> new GlassRedstoneDoor(props, BlockSetType.OAK),
+            props -> new GlassRedstoneDoor(props, BlockSetType.DEFAULT_WOOD),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), false);
     public static final DeferredBlock<Block> GHOSTLY_DOOR = registerDoor("ghostly_door",
-            props -> new GlassGhostDoor(props, BlockSetType.OAK),
+            props -> new GlassGhostDoor(props, BlockSetType.DEFAULT_WOOD),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), false);
     public static final DeferredBlock<Block> OBSIDIAN_DOOR = registerDoor("obsidian_door",
             props -> new ObsidianGlassDoor(props, BlockSetType.IRON),
@@ -275,22 +276,22 @@ public class GlassentialBlocks {
 
     // Other glass doors
     public static final DeferredBlock<Block> OAK_GLASS_DOOR = registerDoor("oak_glass_door",
-            props -> new GlassDoor(props, BlockSetType.OAK),
+            props -> new GlassDoor(props, BlockSetType.DEFAULT_WOOD),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), true);
     public static final DeferredBlock<Block> SPRUCE_GLASS_DOOR = registerDoor("spruce_glass_door",
-            props -> new GlassDoor(props, BlockSetType.SPRUCE),
+            props -> new GlassDoor(props, BlockSetType.DEFAULT_WOOD),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), true);
     public static final DeferredBlock<Block> BIRCH_GLASS_DOOR = registerDoor("birch_glass_door",
-            props -> new GlassDoor(props, BlockSetType.BIRCH),
+            props -> new GlassDoor(props, BlockSetType.DEFAULT_WOOD),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), true);
     public static final DeferredBlock<Block> ACACIA_GLASS_DOOR = registerDoor("acacia_glass_door",
-            props -> new GlassDoor(props, BlockSetType.ACACIA),
+            props -> new GlassDoor(props, BlockSetType.DEFAULT_WOOD),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), true);
     public static final DeferredBlock<Block> JUNGLE_GLASS_DOOR = registerDoor("jungle_glass_door",
-            props -> new GlassDoor(props, BlockSetType.JUNGLE),
+            props -> new GlassDoor(props, BlockSetType.DEFAULT_WOOD),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), true);
     public static final DeferredBlock<Block> DARK_OAK_GLASS_DOOR = registerDoor("dark_oak_glass_door",
-            props -> new GlassDoor(props, BlockSetType.DARK_OAK),
+            props -> new GlassDoor(props, BlockSetType.DEFAULT_WOOD),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), true);
     public static final DeferredBlock<Block> CRIMSON_GLASS_DOOR = registerDoor("crimson_glass_door",
             props -> new GlassDoor(props, BlockSetType.CRIMSON),
@@ -302,7 +303,7 @@ public class GlassentialBlocks {
             props -> new GlassDoor(props, BlockSetType.IRON),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), true);
     public static final DeferredBlock<Block> MANGROVE_GLASS_DOOR = registerDoor("mangrove_glass_door",
-            props -> new GlassDoor(props, BlockSetType.MANGROVE),
+            props -> new GlassDoor(props, BlockSetType.DEFAULT_WOOD),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), true);
     public static final DeferredBlock<Block> BAMBOO_GLASS_DOOR = registerDoor("bamboo_glass_door",
             props -> new GlassDoor(props, BlockSetType.BAMBOO),
@@ -313,28 +314,28 @@ public class GlassentialBlocks {
 
     // Trapdoors
     public static final DeferredBlock<Block> GLASS_TRAPDOOR = registerTrapDoor("glass_trapdoor",
-            props -> new GlassTrapDoor(props, BlockSetType.OAK),
+            props -> new GlassTrapDoor(props, BlockSetType.DEFAULT_WOOD),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), true);
     public static final DeferredBlock<Block> DARK_ETHEREAL_TRAPDOOR = registerTrapDoor("dark_ethereal_trapdoor",
-            props -> new GlassEtherealTrapDoor(props.isValidSpawn(GlassentialBlocks::never), BlockSetType.OAK, false),
+            props -> new GlassEtherealTrapDoor(props.isValidSpawn(GlassentialBlocks::never), BlockSetType.DEFAULT_WOOD, false),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), false);
     public static final DeferredBlock<Block> DARK_ETHEREAL_REVERSE_TRAPDOOR = registerTrapDoor("dark_ethereal_reverse_trapdoor",
-            props -> new GlassEtherealTrapDoor(props.isValidSpawn(GlassentialBlocks::never), BlockSetType.OAK, true),
+            props -> new GlassEtherealTrapDoor(props.isValidSpawn(GlassentialBlocks::never), BlockSetType.DEFAULT_WOOD, true),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), false);
     public static final DeferredBlock<Block> ETHEREAL_TRAPDOOR = registerTrapDoor("ethereal_trapdoor",
-            props -> new GlassEtherealTrapDoor(props.isValidSpawn(GlassentialBlocks::never), BlockSetType.OAK, false),
+            props -> new GlassEtherealTrapDoor(props.isValidSpawn(GlassentialBlocks::never), BlockSetType.DEFAULT_WOOD, false),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), false);
     public static final DeferredBlock<Block> ETHEREAL_REVERSE_TRAPDOOR = registerTrapDoor("ethereal_reverse_trapdoor",
-            props -> new GlassEtherealTrapDoor(props.isValidSpawn(GlassentialBlocks::never), BlockSetType.OAK, true),
+            props -> new GlassEtherealTrapDoor(props.isValidSpawn(GlassentialBlocks::never), BlockSetType.DEFAULT_WOOD, true),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), false);
     public static final DeferredBlock<Block> REDSTONE_TRAPDOOR = registerTrapDoor("redstone_trapdoor",
-            props -> new GlassRedstoneTrapDoor(props, BlockSetType.OAK),
+            props -> new GlassRedstoneTrapDoor(props, BlockSetType.DEFAULT_WOOD),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), false);
     public static final DeferredBlock<Block> GHOSTLY_TRAPDOOR = registerTrapDoor("ghostly_trapdoor",
-            props -> new GlassGhostTrapDoor(props, BlockSetType.OAK),
+            props -> new GlassGhostTrapDoor(props, BlockSetType.DEFAULT_WOOD),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), false);
     public static final DeferredBlock<Block> LIGHT_TRAPDOOR = registerTrapDoor("light_trapdoor",
-            props -> new GlassLightTrapDoor(props.lightLevel(b -> 15), BlockSetType.OAK),
+            props -> new GlassLightTrapDoor(props.lightLevel(b -> 15), BlockSetType.DEFAULT_WOOD),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), false);
     public static final DeferredBlock<Block> OBSIDIAN_TRAPDOOR = registerTrapDoor("obsidian_trapdoor",
             props -> new ObsidianGlassTrapDoor(props, BlockSetType.IRON),
@@ -342,22 +343,22 @@ public class GlassentialBlocks {
 
     // Other trapdoors
     public static final DeferredBlock<Block> OAK_GLASS_TRAPDOOR = registerTrapDoor("oak_glass_trapdoor",
-            props -> new GlassTrapDoor(props, BlockSetType.OAK),
+            props -> new GlassTrapDoor(props, BlockSetType.DEFAULT_WOOD),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), true);
     public static final DeferredBlock<Block> SPRUCE_GLASS_TRAPDOOR = registerTrapDoor("spruce_glass_trapdoor",
-            props -> new GlassTrapDoor(props, BlockSetType.SPRUCE),
+            props -> new GlassTrapDoor(props, BlockSetType.DEFAULT_WOOD),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), true);
     public static final DeferredBlock<Block> BIRCH_GLASS_TRAPDOOR = registerTrapDoor("birch_glass_trapdoor",
-            props -> new GlassTrapDoor(props, BlockSetType.BIRCH),
+            props -> new GlassTrapDoor(props, BlockSetType.DEFAULT_WOOD),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), true);
     public static final DeferredBlock<Block> ACACIA_GLASS_TRAPDOOR = registerTrapDoor("acacia_glass_trapdoor",
-            props -> new GlassTrapDoor(props, BlockSetType.ACACIA),
+            props -> new GlassTrapDoor(props, BlockSetType.DEFAULT_WOOD),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), true);
     public static final DeferredBlock<Block> JUNGLE_GLASS_TRAPDOOR = registerTrapDoor("jungle_glass_trapdoor",
-            props -> new GlassTrapDoor(props, BlockSetType.JUNGLE),
+            props -> new GlassTrapDoor(props, BlockSetType.DEFAULT_WOOD),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), true);
     public static final DeferredBlock<Block> DARK_OAK_GLASS_TRAPDOOR = registerTrapDoor("dark_oak_glass_trapdoor",
-            props -> new GlassTrapDoor(props, BlockSetType.DARK_OAK),
+            props -> new GlassTrapDoor(props, BlockSetType.DEFAULT_WOOD),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), true);
     public static final DeferredBlock<Block> CRIMSON_GLASS_TRAPDOOR = registerTrapDoor("crimson_glass_trapdoor",
             props -> new GlassTrapDoor(props, BlockSetType.CRIMSON),
@@ -369,7 +370,7 @@ public class GlassentialBlocks {
             props -> new GlassTrapDoor(props, BlockSetType.IRON),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), true);
     public static final DeferredBlock<Block> MANGROVE_GLASS_TRAPDOOR = registerTrapDoor("mangrove_glass_trapdoor",
-            props -> new GlassTrapDoor(props, BlockSetType.MANGROVE),
+            props -> new GlassTrapDoor(props, BlockSetType.DEFAULT_WOOD),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), true);
     public static final DeferredBlock<Block> BAMBOO_GLASS_TRAPDOOR = registerTrapDoor("bamboo_glass_trapdoor",
             props -> new GlassTrapDoor(props, BlockSetType.BAMBOO),
@@ -418,10 +419,10 @@ public class GlassentialBlocks {
             ColorableGlassSlabBlock::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), false);
     public static final DeferredBlock<Block> COLORABLE_GLASS_DOOR = registerDoor("colorable_glass_door",
-            props -> new ColorableGlassDoorBlock(props, BlockSetType.OAK),
+            props -> new ColorableGlassDoorBlock(props, BlockSetType.DEFAULT_WOOD),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), false);
     public static final DeferredBlock<Block> COLORABLE_GLASS_TRAPDOOR = registerTrapDoor("colorable_glass_trapdoor",
-            props -> new ColorableGlassTrapDoorBlock(props, BlockSetType.OAK),
+            props -> new ColorableGlassTrapDoorBlock(props, BlockSetType.DEFAULT_WOOD),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), false);
     public static final DeferredBlock<Block> COLORABLE_STAINED_GLASS_STAIRS = registerBlock("colorable_stained_glass_stairs",
             props -> new ColorableGlassStairsBlock(COLORABLE_STAINED_GLASS.get().defaultBlockState(), props),
@@ -430,10 +431,10 @@ public class GlassentialBlocks {
             ColorableGlassSlabBlock::new,
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), false);
     public static final DeferredBlock<Block> COLORABLE_STAINED_GLASS_DOOR = registerDoor("colorable_stained_glass_door",
-            props -> new ColorableGlassDoorBlock(props, BlockSetType.OAK),
+            props -> new ColorableGlassDoorBlock(props, BlockSetType.DEFAULT_WOOD),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), false);
     public static final DeferredBlock<Block> COLORABLE_STAINED_GLASS_TRAPDOOR = registerTrapDoor("colorable_stained_glass_trapdoor",
-            props -> new ColorableGlassTrapDoorBlock(props, BlockSetType.OAK),
+            props -> new ColorableGlassTrapDoorBlock(props, BlockSetType.DEFAULT_WOOD),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), false);
 
     // Slab
@@ -442,7 +443,7 @@ public class GlassentialBlocks {
             () -> BlockBehaviour.Properties.of()
                     .instrument(NoteBlockInstrument.HAT)
                     .strength(0.3F)
-                    .sound(SoundType.GLASS)
+                    .sound(BlockSoundSets.GLASS)
                     .noOcclusion()
                     .isValidSpawn(GlassentialBlocks::never)
                     .isRedstoneConductor(GlassentialBlocks::never)
@@ -450,47 +451,47 @@ public class GlassentialBlocks {
                     .isViewBlocking(GlassentialBlocks::never), true);
 
     // Dyed Doors
-    public static final DeferredBlock<Block> BLACK_GLASS_DOOR      = registerDyedDoorColoredProps("black_glass_door", DyeColor.BLACK,      BlockSetType.OAK);
-    public static final DeferredBlock<Block> BLUE_GLASS_DOOR       = registerDyedDoorColoredProps("blue_glass_door", DyeColor.BLUE,        BlockSetType.OAK);
-    public static final DeferredBlock<Block> BROWN_GLASS_DOOR      = registerDyedDoorColoredProps("brown_glass_door", DyeColor.BROWN,      BlockSetType.OAK);
-    public static final DeferredBlock<Block> CYAN_GLASS_DOOR       = registerDyedDoorColoredProps("cyan_glass_door", DyeColor.CYAN,        BlockSetType.OAK);
-    public static final DeferredBlock<Block> GRAY_GLASS_DOOR       = registerDyedDoorColoredProps("gray_glass_door", DyeColor.GRAY,        BlockSetType.OAK);
-    public static final DeferredBlock<Block> GREEN_GLASS_DOOR      = registerDyedDoorColoredProps("green_glass_door", DyeColor.GREEN,       BlockSetType.OAK);
-    public static final DeferredBlock<Block> LIGHT_BLUE_GLASS_DOOR = registerDyedDoorColoredProps("light_blue_glass_door", DyeColor.LIGHT_BLUE, BlockSetType.OAK);
-    public static final DeferredBlock<Block> LIGHT_GRAY_GLASS_DOOR = registerDyedDoorColoredProps("light_gray_glass_door", DyeColor.LIGHT_GRAY, BlockSetType.OAK);
-    public static final DeferredBlock<Block> LIME_GLASS_DOOR       = registerDyedDoorColoredProps("lime_glass_door", DyeColor.LIME,        BlockSetType.OAK);
-    public static final DeferredBlock<Block> MAGENTA_GLASS_DOOR    = registerDyedDoorColoredProps("magenta_glass_door", DyeColor.MAGENTA,  BlockSetType.OAK);
-    public static final DeferredBlock<Block> ORANGE_GLASS_DOOR     = registerDyedDoorColoredProps("orange_glass_door", DyeColor.ORANGE,    BlockSetType.OAK);
-    public static final DeferredBlock<Block> PINK_GLASS_DOOR       = registerDyedDoorColoredProps("pink_glass_door", DyeColor.PINK,        BlockSetType.OAK);
-    public static final DeferredBlock<Block> PURPLE_GLASS_DOOR     = registerDyedDoorColoredProps("purple_glass_door", DyeColor.PURPLE,    BlockSetType.OAK);
-    public static final DeferredBlock<Block> RED_GLASS_DOOR        = registerDyedDoorColoredProps("red_glass_door", DyeColor.RED,          BlockSetType.OAK);
-    public static final DeferredBlock<Block> WHITE_GLASS_DOOR      = registerDyedDoorColoredProps("white_glass_door", DyeColor.WHITE,      BlockSetType.OAK);
-    public static final DeferredBlock<Block> YELLOW_GLASS_DOOR     = registerDyedDoorColoredProps("yellow_glass_door", DyeColor.YELLOW,    BlockSetType.OAK);
+    public static final DeferredBlock<Block> BLACK_GLASS_DOOR      = registerDyedDoorColoredProps("black_glass_door", DyeColor.BLACK,      BlockSetType.DEFAULT_WOOD);
+    public static final DeferredBlock<Block> BLUE_GLASS_DOOR       = registerDyedDoorColoredProps("blue_glass_door", DyeColor.BLUE,        BlockSetType.DEFAULT_WOOD);
+    public static final DeferredBlock<Block> BROWN_GLASS_DOOR      = registerDyedDoorColoredProps("brown_glass_door", DyeColor.BROWN,      BlockSetType.DEFAULT_WOOD);
+    public static final DeferredBlock<Block> CYAN_GLASS_DOOR       = registerDyedDoorColoredProps("cyan_glass_door", DyeColor.CYAN,        BlockSetType.DEFAULT_WOOD);
+    public static final DeferredBlock<Block> GRAY_GLASS_DOOR       = registerDyedDoorColoredProps("gray_glass_door", DyeColor.GRAY,        BlockSetType.DEFAULT_WOOD);
+    public static final DeferredBlock<Block> GREEN_GLASS_DOOR      = registerDyedDoorColoredProps("green_glass_door", DyeColor.GREEN,       BlockSetType.DEFAULT_WOOD);
+    public static final DeferredBlock<Block> LIGHT_BLUE_GLASS_DOOR = registerDyedDoorColoredProps("light_blue_glass_door", DyeColor.LIGHT_BLUE, BlockSetType.DEFAULT_WOOD);
+    public static final DeferredBlock<Block> LIGHT_GRAY_GLASS_DOOR = registerDyedDoorColoredProps("light_gray_glass_door", DyeColor.LIGHT_GRAY, BlockSetType.DEFAULT_WOOD);
+    public static final DeferredBlock<Block> LIME_GLASS_DOOR       = registerDyedDoorColoredProps("lime_glass_door", DyeColor.LIME,        BlockSetType.DEFAULT_WOOD);
+    public static final DeferredBlock<Block> MAGENTA_GLASS_DOOR    = registerDyedDoorColoredProps("magenta_glass_door", DyeColor.MAGENTA,  BlockSetType.DEFAULT_WOOD);
+    public static final DeferredBlock<Block> ORANGE_GLASS_DOOR     = registerDyedDoorColoredProps("orange_glass_door", DyeColor.ORANGE,    BlockSetType.DEFAULT_WOOD);
+    public static final DeferredBlock<Block> PINK_GLASS_DOOR       = registerDyedDoorColoredProps("pink_glass_door", DyeColor.PINK,        BlockSetType.DEFAULT_WOOD);
+    public static final DeferredBlock<Block> PURPLE_GLASS_DOOR     = registerDyedDoorColoredProps("purple_glass_door", DyeColor.PURPLE,    BlockSetType.DEFAULT_WOOD);
+    public static final DeferredBlock<Block> RED_GLASS_DOOR        = registerDyedDoorColoredProps("red_glass_door", DyeColor.RED,          BlockSetType.DEFAULT_WOOD);
+    public static final DeferredBlock<Block> WHITE_GLASS_DOOR      = registerDyedDoorColoredProps("white_glass_door", DyeColor.WHITE,      BlockSetType.DEFAULT_WOOD);
+    public static final DeferredBlock<Block> YELLOW_GLASS_DOOR     = registerDyedDoorColoredProps("yellow_glass_door", DyeColor.YELLOW,    BlockSetType.DEFAULT_WOOD);
 
     public static final DeferredBlock<Block> TINTED_GLASS_DOOR = registerDoor("tinted_glass_door",
-            props -> new TintedGlassDoor(props, BlockSetType.OAK),
+            props -> new TintedGlassDoor(props, BlockSetType.DEFAULT_WOOD),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), true);
 
     // Dyed Trapdoors
-    public static final DeferredBlock<Block> BLACK_GLASS_TRAPDOOR      = registerDyedTrapdoorColoredProps("black_glass_trapdoor", DyeColor.BLACK, BlockSetType.OAK);
-    public static final DeferredBlock<Block> BLUE_GLASS_TRAPDOOR       = registerDyedTrapdoorColoredProps("blue_glass_trapdoor", DyeColor.BLUE, BlockSetType.OAK);
-    public static final DeferredBlock<Block> BROWN_GLASS_TRAPDOOR      = registerDyedTrapdoorColoredProps("brown_glass_trapdoor", DyeColor.BROWN, BlockSetType.OAK);
-    public static final DeferredBlock<Block> CYAN_GLASS_TRAPDOOR       = registerDyedTrapdoorColoredProps("cyan_glass_trapdoor", DyeColor.CYAN, BlockSetType.OAK);
-    public static final DeferredBlock<Block> GRAY_GLASS_TRAPDOOR       = registerDyedTrapdoorColoredProps("gray_glass_trapdoor", DyeColor.GRAY, BlockSetType.OAK);
-    public static final DeferredBlock<Block> GREEN_GLASS_TRAPDOOR      = registerDyedTrapdoorColoredProps("green_glass_trapdoor", DyeColor.GREEN, BlockSetType.OAK);
-    public static final DeferredBlock<Block> LIGHT_BLUE_GLASS_TRAPDOOR = registerDyedTrapdoorColoredProps("light_blue_glass_trapdoor", DyeColor.LIGHT_BLUE, BlockSetType.OAK);
-    public static final DeferredBlock<Block> LIGHT_GRAY_GLASS_TRAPDOOR = registerDyedTrapdoorColoredProps("light_gray_glass_trapdoor", DyeColor.LIGHT_GRAY, BlockSetType.OAK);
-    public static final DeferredBlock<Block> LIME_GLASS_TRAPDOOR       = registerDyedTrapdoorColoredProps("lime_glass_trapdoor", DyeColor.LIME, BlockSetType.OAK);
-    public static final DeferredBlock<Block> MAGENTA_GLASS_TRAPDOOR    = registerDyedTrapdoorColoredProps("magenta_glass_trapdoor", DyeColor.MAGENTA, BlockSetType.OAK);
-    public static final DeferredBlock<Block> ORANGE_GLASS_TRAPDOOR     = registerDyedTrapdoorColoredProps("orange_glass_trapdoor", DyeColor.ORANGE, BlockSetType.OAK);
-    public static final DeferredBlock<Block> PINK_GLASS_TRAPDOOR       = registerDyedTrapdoorColoredProps("pink_glass_trapdoor", DyeColor.PINK, BlockSetType.OAK);
-    public static final DeferredBlock<Block> PURPLE_GLASS_TRAPDOOR     = registerDyedTrapdoorColoredProps("purple_glass_trapdoor", DyeColor.PURPLE, BlockSetType.OAK);
-    public static final DeferredBlock<Block> RED_GLASS_TRAPDOOR        = registerDyedTrapdoorColoredProps("red_glass_trapdoor", DyeColor.RED, BlockSetType.OAK);
-    public static final DeferredBlock<Block> WHITE_GLASS_TRAPDOOR      = registerDyedTrapdoorColoredProps("white_glass_trapdoor", DyeColor.WHITE, BlockSetType.OAK);
-    public static final DeferredBlock<Block> YELLOW_GLASS_TRAPDOOR     = registerDyedTrapdoorColoredProps("yellow_glass_trapdoor", DyeColor.YELLOW, BlockSetType.OAK);
+    public static final DeferredBlock<Block> BLACK_GLASS_TRAPDOOR      = registerDyedTrapdoorColoredProps("black_glass_trapdoor", DyeColor.BLACK, BlockSetType.DEFAULT_WOOD);
+    public static final DeferredBlock<Block> BLUE_GLASS_TRAPDOOR       = registerDyedTrapdoorColoredProps("blue_glass_trapdoor", DyeColor.BLUE, BlockSetType.DEFAULT_WOOD);
+    public static final DeferredBlock<Block> BROWN_GLASS_TRAPDOOR      = registerDyedTrapdoorColoredProps("brown_glass_trapdoor", DyeColor.BROWN, BlockSetType.DEFAULT_WOOD);
+    public static final DeferredBlock<Block> CYAN_GLASS_TRAPDOOR       = registerDyedTrapdoorColoredProps("cyan_glass_trapdoor", DyeColor.CYAN, BlockSetType.DEFAULT_WOOD);
+    public static final DeferredBlock<Block> GRAY_GLASS_TRAPDOOR       = registerDyedTrapdoorColoredProps("gray_glass_trapdoor", DyeColor.GRAY, BlockSetType.DEFAULT_WOOD);
+    public static final DeferredBlock<Block> GREEN_GLASS_TRAPDOOR      = registerDyedTrapdoorColoredProps("green_glass_trapdoor", DyeColor.GREEN, BlockSetType.DEFAULT_WOOD);
+    public static final DeferredBlock<Block> LIGHT_BLUE_GLASS_TRAPDOOR = registerDyedTrapdoorColoredProps("light_blue_glass_trapdoor", DyeColor.LIGHT_BLUE, BlockSetType.DEFAULT_WOOD);
+    public static final DeferredBlock<Block> LIGHT_GRAY_GLASS_TRAPDOOR = registerDyedTrapdoorColoredProps("light_gray_glass_trapdoor", DyeColor.LIGHT_GRAY, BlockSetType.DEFAULT_WOOD);
+    public static final DeferredBlock<Block> LIME_GLASS_TRAPDOOR       = registerDyedTrapdoorColoredProps("lime_glass_trapdoor", DyeColor.LIME, BlockSetType.DEFAULT_WOOD);
+    public static final DeferredBlock<Block> MAGENTA_GLASS_TRAPDOOR    = registerDyedTrapdoorColoredProps("magenta_glass_trapdoor", DyeColor.MAGENTA, BlockSetType.DEFAULT_WOOD);
+    public static final DeferredBlock<Block> ORANGE_GLASS_TRAPDOOR     = registerDyedTrapdoorColoredProps("orange_glass_trapdoor", DyeColor.ORANGE, BlockSetType.DEFAULT_WOOD);
+    public static final DeferredBlock<Block> PINK_GLASS_TRAPDOOR       = registerDyedTrapdoorColoredProps("pink_glass_trapdoor", DyeColor.PINK, BlockSetType.DEFAULT_WOOD);
+    public static final DeferredBlock<Block> PURPLE_GLASS_TRAPDOOR     = registerDyedTrapdoorColoredProps("purple_glass_trapdoor", DyeColor.PURPLE, BlockSetType.DEFAULT_WOOD);
+    public static final DeferredBlock<Block> RED_GLASS_TRAPDOOR        = registerDyedTrapdoorColoredProps("red_glass_trapdoor", DyeColor.RED, BlockSetType.DEFAULT_WOOD);
+    public static final DeferredBlock<Block> WHITE_GLASS_TRAPDOOR      = registerDyedTrapdoorColoredProps("white_glass_trapdoor", DyeColor.WHITE, BlockSetType.DEFAULT_WOOD);
+    public static final DeferredBlock<Block> YELLOW_GLASS_TRAPDOOR     = registerDyedTrapdoorColoredProps("yellow_glass_trapdoor", DyeColor.YELLOW, BlockSetType.DEFAULT_WOOD);
 
     public static final DeferredBlock<Block> TINTED_GLASS_TRAPDOOR = registerTrapDoor("tinted_glass_trapdoor",
-            props -> new TintedGlassTrapDoor(props, BlockSetType.OAK),
+            props -> new TintedGlassTrapDoor(props, BlockSetType.DEFAULT_WOOD),
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), true);
 
     // Tools

@@ -6,10 +6,7 @@ import com.github.bigenergy.glassential.datagen.GlassentialFluid;
 import com.github.bigenergy.glassential.datagen.GlassentialItemTag;
 import com.github.bigenergy.glassential.init.GlassentialBlockEntities;
 import com.github.bigenergy.glassential.init.GlassentialBlocks;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.DataGenerator;
-import net.minecraft.data.PackOutput;
 import net.minecraft.data.loot.LootTableProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -29,7 +26,6 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.util.Locale;
-import java.util.concurrent.CompletableFuture;
 
 @Mod(Glassential.MODID)
 public class Glassential {
@@ -108,16 +104,9 @@ public class Glassential {
     }
 
     private void gatherData(GatherDataEvent.Server e) {
-        DataGenerator gen = e.getGenerator();
-        PackOutput out = gen.getPackOutput();
-        CompletableFuture<HolderLookup.Provider> lookup = e.getWorldLookupProvider();
-
-        var blockTags = gen.addProvider(true,
-                new GlassentialBlockTag(out, lookup));
-
-        gen.addProvider(true,
-                new GlassentialItemTag(out, lookup, blockTags.contentsGetter()));
-        gen.addProvider(true, new GlassentialFluid(out, lookup));
+        e.addProvider(GlassentialBlockTag::new);
+        e.addProvider(GlassentialItemTag::new);
+        e.addProvider(GlassentialFluid::new);
     }
 
 

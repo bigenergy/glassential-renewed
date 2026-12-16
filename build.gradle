@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
     id 'maven-publish'
     id 'idea'
-    id 'net.neoforged.moddev' version '2.0.147'
+    id 'net.neoforged.moddev' version '2.0.150'
 }
 
 version ="${minecraft_version}-${mod_version}"
@@ -98,7 +98,7 @@ sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 
 dependencies {
-    implementation "curse.maven:fusion-connected-textures-854949:8897702"
+    implementation "curse.maven:fusion-connected-textures-854949:10143407"
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.

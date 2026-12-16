@@ -70,7 +70,7 @@ public class ColorPickerScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(@NotNull GuiGraphicsExtractor guiGraphics) {
         // Simple background
         guiGraphics.fill(0, 0, this.width, this.height, 0x80000000);
 
@@ -94,7 +94,7 @@ public class ColorPickerScreen extends Screen {
         String hexValue = String.format("#%06X", selectedColor);
         guiGraphics.text(this.font, hexValue, this.width / 2 - this.font.width(hexValue) / 2, previewY - 15, 0xFFFFFFFF);
 
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(guiGraphics);
     }
 
     @Override

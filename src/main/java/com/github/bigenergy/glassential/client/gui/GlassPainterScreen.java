@@ -158,12 +158,12 @@ public class GlassPainterScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
         // Disable background blur
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         // Draw GUI background
         graphics.fill(leftPos, topPos, leftPos + GUI_WIDTH, topPos + GUI_HEIGHT, 0xE0101010);
         graphics.outline(leftPos, topPos, GUI_WIDTH, GUI_HEIGHT, 0xFF8B8B8B);
@@ -191,7 +191,7 @@ public class GlassPainterScreen extends Screen {
         String hexColor = String.format("#%06X", currentColor);
         graphics.text(this.font, hexColor, previewX + PREVIEW_SIZE + 8, previewY + PREVIEW_SIZE / 2 - 4, 0xFFFFFF, false);
 
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics);
     }
 
     private void drawColorPicker(GuiGraphicsExtractor graphics, int x, int y, int width, int height) {

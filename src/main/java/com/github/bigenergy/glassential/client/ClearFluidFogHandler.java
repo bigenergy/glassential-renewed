@@ -56,7 +56,7 @@ public class ClearFluidFogHandler {
         Camera camera = event.getCamera();
 
         // Only modify color when in water
-        if (camera.getFluidInCamera() != FogType.WATER) return;
+        if (camera.getFogType() != FogType.WATER) return;
 
         BlockPos cameraPos = camera.blockPosition();
 

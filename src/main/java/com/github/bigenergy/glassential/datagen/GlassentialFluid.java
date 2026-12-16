@@ -12,7 +12,7 @@ import java.util.concurrent.CompletableFuture;
 public class GlassentialFluid extends FluidTagsProvider {
 
     public GlassentialFluid(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-        super(output, lookupProvider, Glassential.MODID);
+        super(output, lookupProvider);
     }
 
     @Override

@@ -22,7 +22,7 @@ import java.util.stream.Stream;
 public class GlassentialBlockTag extends BlockTagsProvider {
     public GlassentialBlockTag(PackOutput output,
                                CompletableFuture<HolderLookup.Provider> lookupProvider) {
-        super(output, lookupProvider, Glassential.MODID);
+        super(output, lookupProvider);
     }
 
     @Override
@@ -34,43 +34,43 @@ public class GlassentialBlockTag extends BlockTagsProvider {
                                 GlassentialBlocks.GLASSES_TINTED.stream(),
                                 GlassentialBlocks.PANES.stream(),
                                 GlassentialBlocks.SLABS.stream()
-                        ).flatMap(s -> s.map(DeferredHolder::getKey))
+                        ).flatMap(s -> s.map(DeferredHolder::key))
                         .toArray(ResourceKey[]::new)
         );
 
-        tag(Tags.Blocks.GLASS_BLOCKS).add(
+        tag(Tags.BlockItems.GLASS_BLOCKS.block()).add(
                 Stream.concat(
                         GlassentialBlocks.GLASSES.stream(),
                         GlassentialBlocks.GLASSES_TINTED.stream()
-                ).map(DeferredHolder::getKey).toArray(ResourceKey[]::new)
+                ).map(DeferredHolder::key).toArray(ResourceKey[]::new)
         );
 
-        tag(Tags.Blocks.GLASS_BLOCKS_TINTED).add(
-                GlassentialBlocks.GLASSES_TINTED.stream().map(DeferredHolder::getKey).toArray(ResourceKey[]::new)
+        tag(Tags.BlockItems.GLASS_BLOCKS_TINTED.block()).add(
+                GlassentialBlocks.GLASSES_TINTED.stream().map(DeferredHolder::key).toArray(ResourceKey[]::new)
         );
-        tag(Tags.Blocks.GLASS_PANES).add(
-                GlassentialBlocks.PANES.stream().map(DeferredHolder::getKey).toArray(ResourceKey[]::new)
+        tag(Tags.BlockItems.GLASS_PANES.block()).add(
+                GlassentialBlocks.PANES.stream().map(DeferredHolder::key).toArray(ResourceKey[]::new)
         );
 
         // ======== DOORS ========
         tag(BlockTags.DOORS).add(
-                GlassentialBlocks.DOORS.stream().map(DeferredHolder::getKey).toArray(ResourceKey[]::new)
+                GlassentialBlocks.DOORS.stream().map(DeferredHolder::key).toArray(ResourceKey[]::new)
         );
 
         // ======== DOORS DYED ========
         tag(GlassentialTags.Blocks.DOORS_DYED).add(
-                GlassentialBlocks.DOORS_DYED.stream().map(DeferredHolder::getKey).toArray(ResourceKey[]::new)
+                GlassentialBlocks.DOORS_DYED.stream().map(DeferredHolder::key).toArray(ResourceKey[]::new)
         );
         tag(BlockTags.DOORS).add(
-                GlassentialBlocks.DOORS_DYED.stream().map(DeferredHolder::getKey).toArray(ResourceKey[]::new)
+                GlassentialBlocks.DOORS_DYED.stream().map(DeferredHolder::key).toArray(ResourceKey[]::new)
         );
-        tag(Tags.Blocks.DYED).add(
-                GlassentialBlocks.DOORS_DYED.stream().map(DeferredHolder::getKey).toArray(ResourceKey[]::new)
+        tag(Tags.BlockItems.DYED.block()).add(
+                GlassentialBlocks.DOORS_DYED.stream().map(DeferredHolder::key).toArray(ResourceKey[]::new)
         );
 
         GlassentialBlocks.DOOR_COLOR.forEach((def, color) -> {
-            tag(GlassentialTags.Blocks.DOORS_DYED_BY_COLOR.get(color)).add(def.getKey());
-            tag(cDyedBlock(color)).add(def.getKey());
+            tag(GlassentialTags.Blocks.DOORS_DYED_BY_COLOR.get(color)).add(def.key());
+            tag(cDyedBlock(color)).add(def.key());
         });
 
         // ======== TRAPDOORS ========
@@ -78,19 +78,19 @@ public class GlassentialBlockTag extends BlockTagsProvider {
                 Stream.concat(
                         GlassentialBlocks.TRAPDOORS.stream(),
                         GlassentialBlocks.TRAPDOORS_DYED.stream()
-                ).map(DeferredHolder::getKey).toArray(ResourceKey[]::new)
+                ).map(DeferredHolder::key).toArray(ResourceKey[]::new)
         );
 
         tag(GlassentialTags.Blocks.TRAPDOORS_DYED).add(
-                GlassentialBlocks.TRAPDOORS_DYED.stream().map(DeferredHolder::getKey).toArray(ResourceKey[]::new)
+                GlassentialBlocks.TRAPDOORS_DYED.stream().map(DeferredHolder::key).toArray(ResourceKey[]::new)
         );
-        tag(Tags.Blocks.DYED).add(
-                GlassentialBlocks.TRAPDOORS_DYED.stream().map(DeferredHolder::getKey).toArray(ResourceKey[]::new)
+        tag(Tags.BlockItems.DYED.block()).add(
+                GlassentialBlocks.TRAPDOORS_DYED.stream().map(DeferredHolder::key).toArray(ResourceKey[]::new)
         );
 
         GlassentialBlocks.TRAPDOOR_COLOR.forEach((def, color) -> {
-            tag(GlassentialTags.Blocks.TRAPDOORS_DYED_BY_COLOR.get(color)).add(def.getKey());
-            tag(cDyedBlock(color)).add(def.getKey());
+            tag(GlassentialTags.Blocks.TRAPDOORS_DYED_BY_COLOR.get(color)).add(def.key());
+            tag(cDyedBlock(color)).add(def.key());
         });
     }
 
