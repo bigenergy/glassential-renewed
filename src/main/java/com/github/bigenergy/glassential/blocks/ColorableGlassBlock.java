@@ -20,8 +20,14 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import java.util.List;
 
-public class ColorableGlassBlock extends BaseEntityBlock {
+public class ColorableGlassBlock extends BaseEntityBlock implements GlassTooltip {
 
     public static final MapCodec<ColorableGlassBlock> CODEC = simpleCodec(ColorableGlassBlock::new);
     public static final BooleanProperty LIT = ColorableGlass.LIT;
@@ -95,5 +101,10 @@ public class ColorableGlassBlock extends BaseEntityBlock {
     @Override
     public BlockEntity newBlockEntity(BlockPos pPos, BlockState pState) {
         return GlassentialBlockEntities.COLORABLE_GLASS.get().create(pPos, pState);
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(Component.translatable("tooltip.glassential.colorable").withStyle(ChatFormatting.GRAY));
     }
 }

@@ -17,8 +17,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Consumer;
+import net.minecraft.world.item.ItemStack;
+import java.util.List;
 
-public class GhostGlassBlock extends TransparentBlock {
+public class GhostGlassBlock extends TransparentBlock implements GlassTooltip {
 
 
     public GhostGlassBlock(@NotNull Properties properties) {
@@ -29,5 +31,10 @@ public class GhostGlassBlock extends TransparentBlock {
     public @NotNull VoxelShape getCollisionShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
         //Ty KingLemming for finding that new way for the old behavior
         return !(context instanceof EntityCollisionContext && ((EntityCollisionContext) context).getEntity() instanceof Entity) ? state.getShape(world, pos) : Shapes.empty();
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(Component.translatable("tooltip.glassential.ghostly").withStyle(ChatFormatting.GRAY));
     }
 }

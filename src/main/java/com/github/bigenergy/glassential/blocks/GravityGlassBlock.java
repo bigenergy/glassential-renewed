@@ -6,7 +6,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -18,8 +17,14 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import java.util.List;
 
-public class GravityGlassBlock extends TransparentBlock {
+public class GravityGlassBlock extends TransparentBlock implements GlassTooltip {
     private static final double MAX_DOWNWARD_SPEED = -0.10;
     private static final float FALL_DISTANCE_FACTOR = 0.2f;
     private static final boolean GIVE_SLOW_FALLING = true;
@@ -33,8 +38,9 @@ public class GravityGlassBlock extends TransparentBlock {
 
     @Override
     public @NotNull VoxelShape getCollisionShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
-        return !(context instanceof EntityCollisionContext && ((EntityCollisionContext) context).getEntity() instanceof Player) ? state.getShape(world, pos) : Shapes.empty();
-
+        return context instanceof EntityCollisionContext entityContext && entityContext.getEntity() != null
+                ? Shapes.empty()
+                : state.getShape(world, pos);
     }
 
     @Override
@@ -64,5 +70,10 @@ public class GravityGlassBlock extends TransparentBlock {
     @Override
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext ctx) {
         return super.getStateForPlacement(ctx);
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(Component.translatable("tooltip.glassential.gravity").withStyle(ChatFormatting.GRAY));
     }
 }

@@ -14,8 +14,14 @@ import net.minecraft.world.level.block.BubbleColumnBlock;
 import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import java.util.List;
 
-public class CustomGlassBlock extends TransparentBlock {
+public class CustomGlassBlock extends TransparentBlock implements GlassTooltip {
 
     private final String tooltip;
 
@@ -52,5 +58,10 @@ public class CustomGlassBlock extends TransparentBlock {
         }
 
         super.stepOn(pLevel, pPos, pState, pEntity);
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(Component.translatable(this.tooltip).withStyle(ChatFormatting.GRAY));
     }
 }

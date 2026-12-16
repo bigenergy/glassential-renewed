@@ -22,8 +22,13 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.TooltipFlag;
+import java.util.List;
 
-public class OneWayGlassBlock extends TransparentBlock implements EntityBlock {
+public class OneWayGlassBlock extends TransparentBlock implements EntityBlock, GlassTooltip {
     public static final EnumProperty<Direction> OPAQUE_FACE = EnumProperty.create("opaque_face", Direction.class);
 
     public OneWayGlassBlock(Properties props) {
@@ -82,4 +87,10 @@ public class OneWayGlassBlock extends TransparentBlock implements EntityBlock {
         return new OneWayGlassBlockEntity(pos, state);
     }
     @Override public @Nullable <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level l, BlockState s, BlockEntityType<T> t) { return null; }
+
+    @Override
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(Component.translatable("tooltip.glassential.one_way").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("tooltip.glassential.one_way.hint").withStyle(ChatFormatting.GRAY));
+    }
 }

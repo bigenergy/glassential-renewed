@@ -16,6 +16,10 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Consumer;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 
 public class GlassPainterItem extends Item {
 
@@ -106,5 +110,38 @@ public class GlassPainterItem extends Item {
         }
 
         return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display,
+                                Consumer<Component> tooltip, TooltipFlag flag) {
+        if (isConfigured(stack)) {
+            GlassSettings settings = settings(stack);
+            String hexColor = String.format("#%06X", settings.color());
+            tooltip.accept(Component.translatable("tooltip.glassential.painter.color", hexColor).withStyle(ChatFormatting.GRAY));
+
+            if (settings.light() == GlassSettings.LightMode.LIGHT) {
+                tooltip.accept(Component.translatable("tooltip.glassential.painter.emit_light").withStyle(ChatFormatting.YELLOW));
+            } else if (settings.light() == GlassSettings.LightMode.DARK) {
+                tooltip.accept(Component.translatable("tooltip.glassential.painter.blocks_light").withStyle(ChatFormatting.DARK_GRAY));
+            }
+            if (settings.redstone() > 0) {
+                tooltip.accept(Component.translatable("tooltip.glassential.painter.redstone", settings.redstone()).withStyle(ChatFormatting.RED));
+            }
+            if (settings.pass() != GlassSettings.PassMode.NONE) {
+                tooltip.accept(Component.translatable("tooltip.glassential.painter.pass",
+                        Component.translatable("gui.glassential.pass." + settings.pass().serializedName())).withStyle(ChatFormatting.AQUA));
+            }
+            if (settings.invisible()) {
+                tooltip.accept(Component.translatable("tooltip.glassential.painter.invisible").withStyle(ChatFormatting.WHITE));
+            }
+            if (wholePanel(stack)) {
+                tooltip.accept(Component.translatable("tooltip.glassential.painter.whole_panel").withStyle(ChatFormatting.GOLD));
+            }
+        } else {
+            tooltip.accept(Component.translatable("tooltip.glassential.painter.usage").withStyle(ChatFormatting.GRAY));
+        }
+
+        tooltip.accept(Component.translatable("tooltip.glassential.painter.eyedropper").withStyle(ChatFormatting.DARK_GRAY));
     }
 }
