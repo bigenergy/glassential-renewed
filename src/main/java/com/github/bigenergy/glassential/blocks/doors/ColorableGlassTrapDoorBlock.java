@@ -24,9 +24,15 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.TooltipFlag;
+import java.util.List;
+import com.github.bigenergy.glassential.blocks.GlassTooltip;
 
 /** A trapdoor that the Glassential Brush can paint, like Colorable Glass. */
-public class ColorableGlassTrapDoorBlock extends TrapDoorBlock implements EntityBlock {
+public class ColorableGlassTrapDoorBlock extends TrapDoorBlock implements EntityBlock, GlassTooltip {
 
     public ColorableGlassTrapDoorBlock(Properties properties, BlockSetType blockSetType) {
         super(blockSetType, properties.noOcclusion().lightLevel(ColorableGlass::lightLevel));
@@ -86,5 +92,10 @@ public class ColorableGlassTrapDoorBlock extends TrapDoorBlock implements Entity
             return InteractionResult.PASS;
         }
         return super.useItemOn(stack, state, level, pos, player, hand, hit);
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(Component.translatable("tooltip.glassential.colorable").withStyle(ChatFormatting.GRAY));
     }
 }

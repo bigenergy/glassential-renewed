@@ -16,9 +16,15 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import java.util.List;
 
 /** Stairs that the Glassential Brush can paint, like Colorable Glass. */
-public class ColorableGlassStairsBlock extends StairBlock implements EntityBlock {
+public class ColorableGlassStairsBlock extends StairBlock implements EntityBlock, GlassTooltip {
 
     public ColorableGlassStairsBlock(BlockState baseState, Properties properties) {
         super(baseState, properties.lightLevel(ColorableGlass::lightLevel));
@@ -65,5 +71,10 @@ public class ColorableGlassStairsBlock extends StairBlock implements EntityBlock
     @Override
     public BlockEntity newBlockEntity(@NotNull BlockPos pos, @NotNull BlockState state) {
         return GlassentialBlockEntities.COLORABLE_GLASS.get().create(pos, state);
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(Component.translatable("tooltip.glassential.colorable").withStyle(ChatFormatting.GRAY));
     }
 }

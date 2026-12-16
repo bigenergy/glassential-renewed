@@ -13,8 +13,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Consumer;
+import net.minecraft.world.item.ItemStack;
+import java.util.List;
 
-public class IceGlassBlock extends IceBlock {
+public class IceGlassBlock extends IceBlock implements GlassTooltip {
     private final String tooltip;
 
     public IceGlassBlock(@NotNull Properties properties, @NotNull String tooltip) {
@@ -26,5 +28,10 @@ public class IceGlassBlock extends IceBlock {
     protected void randomTick(@NotNull BlockState state, @NotNull ServerLevel level,
                               @NotNull BlockPos pos, @NotNull RandomSource random) {
         // Disable the ice melting mechanic to block permanent saving
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(Component.translatable(this.tooltip).withStyle(ChatFormatting.GRAY));
     }
 }

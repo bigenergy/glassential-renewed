@@ -195,6 +195,8 @@ public class GlassentialBlocks {
             RedstoneGlassBlock::new, GlassentialBlocks::glassProp, false);
     public static final DeferredBlock<Block> GLASS_REDSTONE_TINTED = registerTintedGlass("glass_redstone_tinted",
             TintedRedstoneGlassBlock::new, GlassentialBlocks::glassProp, false);
+    public static final DeferredBlock<Block> SMART_GLASS = registerGlass("smart_glass",
+            SmartGlassBlock::new, GlassentialBlocks::glassProp, false);
     public static final DeferredBlock<Block> OBSIDIAN_GLASS = registerGlass("obsidian_glass",
             props -> new TooltipGlassBlock(props, "tooltip.glassential.protected"),
             GlassentialBlocks::glassProtectedProp, false);
